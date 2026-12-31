@@ -1,0 +1,291 @@
+<!-- Standalone Frappe Web Page. API method: visit_distance_report. No Jinja required. -->
+<style>
+  #sv-app{--blue:#0059ff;--purple:#8300e8;--ink:#202b39;--muted:#7a828e;--line:#e5e8ee;position:fixed;inset:0;z-index:1035;background:#f6f7f9;color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;color-scheme:light}
+  #sv-app,#sv-app *{box-sizing:border-box}#sv-app [hidden]{display:none!important}
+  #sv-app button,#sv-app input,#sv-app select{font:inherit}#sv-app button{cursor:pointer}#sv-app button:disabled{opacity:.5;cursor:default}
+  #sv-app button:focus-visible,#sv-app input:focus-visible,#sv-app select:focus-visible,#sv-app summary:focus-visible{outline:3px solid #94b5ff;outline-offset:3px}
+  #sv-app .sv-header{background:linear-gradient(110deg,var(--blue),#3939ef 50%,var(--purple));color:white;padding:calc(18px + env(safe-area-inset-top,0px)) 24px 18px;flex-shrink:0}
+  #sv-app .sv-header-inner{max-width:1080px;margin:auto;display:flex;align-items:center;gap:18px}
+  #sv-app h1{color:white!important;font-size:28px;line-height:1.2;margin:0;min-width:0;white-space:normal;font-weight:750;letter-spacing:-.4px}
+  #sv-app .sv-icon-button{border:0;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex-shrink:0;border-radius:50%;padding:9px}
+  #sv-app svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+  #sv-app .sv-header-total{margin-left:auto;text-align:right;min-width:0;font-size:13px;line-height:1.4}
+  #sv-app .sv-header-total strong{display:block;font-size:23px;font-weight:750;font-variant-numeric:tabular-nums}
+  #sv-app .sv-tabs{background:white;border-bottom:1px solid var(--line);flex-shrink:0;overflow-x:auto;scrollbar-width:thin}
+  #sv-app .sv-tab-inner{display:flex;max-width:1080px;margin:auto}
+  #sv-app .sv-tab{flex:1;border:0;background:white;color:#27313e;padding:18px 12px 14px;white-space:nowrap;border-bottom:3px solid transparent;font-weight:650;font-size:15px;min-height:56px}
+  #sv-app .sv-tab[aria-selected=true]{color:#5132dc;border-image:linear-gradient(90deg,var(--blue),var(--purple)) 1}
+  #sv-app .sv-main{overflow-y:auto;flex:1;min-height:0;padding:24px 22px calc(32px + env(safe-area-inset-bottom,0px))}
+  #sv-app .sv-content{max-width:1000px;margin:auto}
+  #sv-app .sv-searchbar{display:flex;gap:14px;align-items:center;margin-bottom:13px}
+  #sv-app .sv-searchbox{background:white;border-radius:18px;display:flex;align-items:center;gap:14px;flex:1;min-width:0;padding:13px 18px;color:var(--muted)}
+  #sv-app .sv-searchbox input{border:0;background:transparent;width:100%;min-width:0;font-size:18px;outline-offset:6px;color:var(--ink);min-height:30px}
+  #sv-app .sv-filter{background:#e8e2fc;color:#54427e;width:50px;height:50px}
+  #sv-app .sv-context{display:flex;align-items:center;gap:12px;justify-content:space-between;color:#687181;font-size:13px;margin:0 3px 14px;flex-wrap:wrap}
+  #sv-app .sv-context button{color:#5034d7;background:transparent;border:0;font-weight:650;padding:5px 0}
+  #sv-app .sv-status{font-size:13px;padding:11px 14px;border-radius:12px;background:#eaf1ff;color:#335b91;margin-bottom:14px;white-space:pre-line}
+  #sv-app .sv-status.error{background:#fff0ed;color:#a03524}
+  #sv-app .sv-card{background:white;border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;margin-bottom:16px}
+  #sv-app .sv-symbol{width:46px;height:46px;border-radius:50%;background:#e9f6ef;color:#299a5c;display:grid;place-items:center}
+  #sv-app .sv-symbol.overdue{background:#fff0e0;color:#c87823}#sv-app .sv-symbol.scheduled{background:#eaf1ff;color:#3b71d9}#sv-app .sv-symbol.verification{background:#f0ebff;color:#7950bc}
+  #sv-app .sv-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+  #sv-app .sv-card h2{font-size:18px;line-height:1.45;font-weight:750;margin:0 0 3px;color:var(--ink);overflow-wrap:anywhere}
+  #sv-app .sv-card-type{color:var(--muted);font-size:14px}
+  #sv-app .sv-report-button{border:0;border-radius:22px;padding:10px 15px;white-space:nowrap;background:#edf3ff;color:#4b31d5;font-size:13px;font-weight:650;min-height:40px;flex-shrink:0}
+  #sv-app .sv-card-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;color:var(--muted);margin-top:12px;font-size:13px;flex-wrap:wrap}
+  #sv-app .sv-time{display:flex;align-items:flex-start;gap:7px;min-width:0;flex:1}
+  #sv-app .sv-time svg{width:15px;height:19px;color:#50a963}
+  #sv-app .sv-distance{font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+  #sv-app .sv-location{display:flex;align-items:flex-start;gap:7px;color:var(--muted);margin-top:10px;font-size:13px;overflow-wrap:anywhere}
+  #sv-app .sv-location svg{width:16px;height:20px}
+  #sv-app .sv-empty{padding:50px 20px;text-align:center;color:#77818e;background:white;border:1px solid var(--line);border-radius:18px}
+  #sv-app .sv-empty strong{display:block;color:#38475b;font-size:18px;margin-bottom:8px}
+  #sv-app .sv-footnote{font-size:12px;color:#707b8b;margin:20px 3px;line-height:1.6}
+  #sv-app .sv-details{border:1px solid var(--line);border-radius:12px;background:white;padding:12px 16px;margin-top:14px;font-size:13px;color:#667181}
+  #sv-app .sv-details summary{cursor:pointer;font-weight:650}#sv-app .sv-details p{white-space:pre-line;overflow-wrap:anywhere;margin:9px 0}
+  #sv-app dialog{border:0;border-radius:20px;padding:0;max-width:620px;width:calc(100% - 28px);max-height:90dvh;color:var(--ink);box-shadow:0 20px 80px #15254e33;background:white;overflow:auto}
+  #sv-app dialog::backdrop{background:#14234477}
+  #sv-app .sv-dialog-head{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;border-bottom:1px solid var(--line);gap:15px}
+  #sv-app .sv-dialog-head h2{font-size:20px;color:var(--ink);margin:0}
+  #sv-app .sv-dialog-body{padding:20px 22px}
+  #sv-app .sv-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  #sv-app .sv-field-wide{grid-column:1/-1}
+  #sv-app label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
+  #sv-app .sv-fields input,#sv-app select{width:100%;min-height:44px;border:1px solid #d2d9e4;border-radius:9px;padding:10px;background:white;color:var(--ink)}
+  #sv-app .sv-fields select{margin-top:8px}
+  #sv-app .sv-form-note{font-size:12px;color:#6b778b;margin:6px 0 0}
+  #sv-app .sv-employee-picker{position:relative}
+  #sv-app .sv-suggestions{margin-top:6px;border:1px solid #d2d9e4;border-radius:10px;max-height:230px;overflow-y:auto;background:white;box-shadow:0 8px 22px #20355412}
+  #sv-app .sv-suggestion{display:block;width:100%;border:0;border-bottom:1px solid #edf0f5;background:white;padding:11px 13px;text-align:left;color:var(--ink)}
+  #sv-app .sv-suggestion:last-child{border-bottom:0}
+  #sv-app .sv-suggestion:hover,#sv-app .sv-suggestion[aria-selected=true]{background:#edf2ff}
+  #sv-app .sv-suggestion strong{display:block;font-weight:650;font-size:14px}
+  #sv-app .sv-suggestion small{display:block;color:#6b778b;font-size:12px;margin-top:2px}
+  #sv-app .sv-suggestion-message{padding:12px 13px;color:#6b778b;font-size:13px}
+  #sv-app .sv-selected-employee{padding-top:9px;font-size:13px;color:#4936a4;overflow-wrap:anywhere}
+  #sv-app .sv-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+  #sv-app .sv-primary{border:0;background:linear-gradient(100deg,#075cff,#6835e7);color:white;border-radius:10px;padding:11px 20px;min-height:44px;font-weight:650}
+  #sv-app .sv-secondary{border:1px solid var(--line);background:#f3f6fb;color:#40516c;border-radius:10px;padding:11px 15px;min-height:44px}
+  #sv-app .sv-report-content h3{font-size:16px;overflow-wrap:anywhere;margin:0 0 12px;color:var(--ink)}
+  #sv-app .sv-report-content dl{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;font-size:13px;margin:0 0 20px}
+  #sv-app .sv-report-content dt{color:#788294;font-weight:500}#sv-app .sv-report-content dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+  #sv-app .sv-leg{border-top:1px solid var(--line);padding:14px 0;font-size:13px;overflow-wrap:anywhere}
+  #sv-app .sv-leg strong{display:block;margin-bottom:5px}#sv-app .sv-leg p{margin:4px 0;color:#6b778b}
+  @media(min-width:850px){#sv-app .sv-card{padding:24px;grid-template-columns:52px minmax(0,1fr)}#sv-app .sv-card h2{font-size:20px}}
+  @media(max-width:500px){#sv-app .sv-header{padding-left:12px;padding-right:16px}#sv-app .sv-header-inner{gap:9px}#sv-app h1{font-size:23px}#sv-app .sv-header-total{font-size:11px}#sv-app .sv-header-total strong{font-size:20px}#sv-app .sv-main{padding:15px 12px 28px}#sv-app .sv-tab{font-size:12px;padding:15px 8px 12px}#sv-app .sv-card{padding:16px 12px;gap:10px;grid-template-columns:40px minmax(0,1fr)}#sv-app .sv-symbol{width:40px;height:40px}#sv-app .sv-card h2{font-size:16px}#sv-app .sv-report-button{padding:8px 10px;font-size:12px}#sv-app .sv-card-head{gap:8px}#sv-app .sv-distance{font-size:12px}#sv-app .sv-searchbox input{font-size:17px}}
+  @media(max-width:350px){#sv-app .sv-card-head{flex-wrap:wrap}#sv-app .sv-header-total{max-width:110px}#sv-app h1{font-size:21px}}
+</style>
+
+<div id="sv-app">
+  <header class="sv-header"><div class="sv-header-inner">
+    <button id="sv-back" class="sv-icon-button" aria-label="Go back" type="button"><svg viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+    <h1>Completed Visits</h1>
+    <div class="sv-header-total"><span id="sv-total-label">This month travelled</span><strong id="sv-total">Loading…</strong></div>
+  </div></header>
+  <main class="sv-main"><div class="sv-content">
+    <div class="sv-searchbar"><div class="sv-searchbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input id="sv-search" type="search" placeholder="Search visits…" aria-label="Search visits"></div>
+      <button id="sv-open-filter" class="sv-icon-button sv-filter" aria-label="Filter visits" type="button" disabled><svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12m-8 6h4"/></svg></button>
+    </div>
+    <div class="sv-context"><span id="sv-context">Loading your visits…</span><span><button id="sv-retry" type="button" hidden>Retry distances</button> <button id="sv-refresh" type="button" disabled>Refresh</button></span></div>
+    <p id="sv-result-count" class="sv-form-note" aria-live="polite"></p>
+    <div id="sv-status" class="sv-status" role="status" aria-live="polite">Loading the current month…</div>
+    <div id="sv-cards" role="tabpanel" aria-label="Visits"></div>
+    <p class="sv-footnote">Driving distance estimates provided by Google Maps.</p>
+  </div></main>
+
+  <dialog id="sv-filter-dialog" aria-labelledby="sv-filter-title">
+    <div class="sv-dialog-head"><h2 id="sv-filter-title">Filter visits</h2><button class="sv-icon-button" data-close="filter-dialog" aria-label="Close filters" type="button">✕</button></div>
+    <form id="sv-filter-form" class="sv-dialog-body"><div class="sv-fields">
+      <div><label for="sv-from">From date</label><input id="sv-from" type="date" required></div>
+      <div><label for="sv-to">To date</label><input id="sv-to" type="date" required></div>
+      <div id="sv-employee-field" class="sv-field-wide sv-employee-picker" hidden><label for="sv-employee-search">Employee</label>
+        <input id="sv-employee-search" type="search" placeholder="Find an employee by name or ID" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sv-employee-suggestions" aria-expanded="false" aria-describedby="sv-employee-note sv-selected-employee">
+        <div id="sv-employee-suggestions" class="sv-suggestions" role="listbox" aria-label="Employee suggestions" hidden></div>
+        <input id="sv-employee" type="hidden"><div id="sv-selected-employee" class="sv-selected-employee"></div><p id="sv-employee-note" class="sv-form-note" role="status" aria-live="polite"></p>
+      </div>
+    </div><div class="sv-actions"><button id="sv-this-month" type="button" class="sv-secondary">This month</button><button id="sv-apply" type="submit" class="sv-primary">Apply filters</button></div></form>
+  </dialog>
+  <dialog id="sv-report-dialog" aria-labelledby="sv-report-title"><div class="sv-dialog-head"><h2 id="sv-report-title">Visit report</h2><button class="sv-icon-button" data-close="report-dialog" aria-label="Close report" type="button">✕</button></div><div id="sv-report-content" class="sv-dialog-body sv-report-content"></div></dialog>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('sv-app');
+  const el = name => root.querySelector('#sv-' + name);
+  const state = {config:null, report:null, selection:null, results:new Map(), busy:false, employeeVersion:0, people:new Map(), employeeMatches:[], activeSuggestion:-1};
+  const endpoint = '/api/method/visit_distance_report';
+  const km = meters => (meters / 1000).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' km';
+  const distance = meters => meters < 1000 ? meters.toLocaleString() + ' m' : km(meters);
+  // JSON object property order can change when Frappe decodes a signed payload.
+  // Compare the values canonically; key order alone is not a changed journey.
+  const stableJSON = value => JSON.stringify(value,(_key,item)=>item&&typeof item==='object'&&!Array.isArray(item)?Object.fromEntries(Object.keys(item).sort().map(key=>[key,item[key]])):item);
+  const icons = {
+    check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>',
+    pin:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+  };
+  const textNode = (tag,text,cls) => {const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node;};
+  // Only static icons use innerHTML. All values from ERP use textContent.
+  const iconNode = (name,cls) => {const node=document.createElement('span');node.className=cls||'';node.innerHTML=icons[name];return node;};
+  function status(text,error=false){el('status').textContent=text;el('status').classList.toggle('error',error);el('status').hidden=!text;}
+  function dateLabel(value){if(!value)return 'Time unavailable';const date=new Date(String(value).replace(' ','T'));return Number.isNaN(date.getTime())?String(value):date.toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+  function setBusy(value){state.busy=value;root.setAttribute('aria-busy',String(value));['refresh','open-filter','apply','this-month','retry'].forEach(name=>{el(name).disabled=value;});}
+  async function api(action,values={},post=false){
+    const params=new URLSearchParams({action,...values});
+    const options={credentials:'same-origin',headers:{Accept:'application/json'}};
+    if(post){
+      options.method='POST';options.headers['Content-Type']='application/x-www-form-urlencoded';
+      const csrf=(window.frappe&&window.frappe.csrf_token)||state.config?.csrf_token||'';
+      if(csrf)options.headers['X-Frappe-CSRF-Token']=csrf;
+      options.body=params;
+    }
+    const response=await fetch(endpoint+(post?'':'?'+params),options);
+    let data;try{data=await response.json();}catch(_){throw new Error('The ERP returned an invalid response. Sign in and refresh.');}
+    if(!response.ok||data.exc||data.exc_type){
+      let detail='';try{detail=JSON.parse(data._server_messages||'[]').map(item=>{const row=typeof item==='string'?JSON.parse(item):item;return row.message||'';}).join(' ');}catch(_){}
+      throw new Error(detail||(response.status===403?'Access denied or session expired. Sign in to this ERP.':'The visit request failed. Refresh or contact your ERP administrator.'));
+    }
+    if(data.message==null)throw new Error('The visit API returned no data. Check that the updated Server Script is saved.');
+    return data.message;
+  }
+  function totals(){
+    const legs=state.report?.legs||[];let meters=0,event=0,returns=0,ok=0;
+    legs.forEach(leg=>{const result=state.results.get(leg.id);if(result?.status==='ok'){meters+=result.meters;ok++;if(leg.kind==='return')returns+=result.meters;else event+=result.meters;}});
+    return {meters,event,returns,ok,count:legs.length,complete:ok===legs.length&&!(state.report?.warnings.length)};
+  }
+  function cardDistance(card){
+    if(!card.leg_ids.length)return 'Checkout Visit missing';
+    let meters=0,ok=0;card.leg_ids.forEach(id=>{const result=state.results.get(id);if(result?.status==='ok'){meters+=result.meters;ok++;}});
+    if(ok===card.leg_ids.length)return distance(meters);
+    if(ok)return distance(meters)+' · partial';
+    if(state.busy)return 'Calculating…';
+    const result=card.leg_ids.map(id=>state.results.get(id)).find(item=>item?.error);
+    const leg=state.report.legs.find(item=>card.leg_ids.includes(item.id)&&item.error);
+    return result?.error||leg?.error||'Not calculated';
+  }
+  function render(){
+    const report=state.report;const cards=(report?.cards||[]).filter(card=>card.tab==='completed'||card.tab==='verification');const query=el('search').value.trim().toLowerCase();
+    const visible=cards.filter(card=>!query||[card.title,card.id,card.location,card.type,card.category].join(' ').toLowerCase().includes(query));
+    el('result-count').textContent=report?visible.length+' completed event'+(visible.length===1?'':'s')+(query?' of '+cards.length:''):'';
+    el('cards').replaceChildren();
+    visible.forEach(card=>{
+      const article=document.createElement('article');article.className='sv-card';
+      article.appendChild(iconNode('check','sv-symbol'));
+      const body=document.createElement('div');const head=document.createElement('div');head.className='sv-card-head';
+      const title=document.createElement('div');title.append(textNode('h2',card.title),textNode('div',card.type||card.category,'sv-card-type'));
+      const button=textNode('button','View report','sv-report-button');button.type='button';button.addEventListener('click',()=>openReport(card));head.append(title,button);body.appendChild(head);
+      const meta=document.createElement('div');meta.className='sv-card-meta';const time=document.createElement('div');time.className='sv-time';
+      time.append(iconNode('check'),textNode('span','Completed · '+dateLabel(card.time)));
+      meta.append(time,textNode('span','Travelled: '+cardDistance(card),'sv-distance'));body.appendChild(meta);
+      const location=document.createElement('div');location.className='sv-location';location.append(iconNode('pin'),textNode('span',card.location||'Location not recorded'));body.appendChild(location);article.appendChild(body);el('cards').appendChild(article);
+    });
+    if(report&&!visible.length){const empty=document.createElement('div');empty.className='sv-empty';empty.append(textNode('strong',query?'No matching completed visits':'No completed visits'),textNode('span',query?'Try another search.':'No completed events were recorded for this employee in the selected dates. Use the filter to choose another period.'));el('cards').appendChild(empty);}
+    if(report){
+      const t=totals();el('total').textContent=!t.count?(t.complete?'0.00 km':'Unavailable'):t.ok?km(t.meters):state.busy?'Calculating…':'Unavailable';
+      const current=report.from_date===state.config.from_date&&report.to_date===state.config.to_date;
+      el('total-label').textContent=(!t.complete?'Partial · ':'')+(current?'This month travelled':'Period travelled');
+      el('retry').hidden=state.busy||!report.google_configured||!report.legs.some(leg=>leg.status==='ready'&&state.results.get(leg.id)?.status!=='ok');
+      el('context').textContent=report.employee.employee_name+' · '+report.from_date+' – '+report.to_date;
+    }
+  }
+  async function calculate(){
+    const report=state.report;if(!report)return;
+    const pending=report.legs.filter(leg=>leg.status==='ready'&&state.results.get(leg.id)?.status!=='ok');
+    if(!report.google_configured&&pending.length){status('Visits loaded. Add the Google key to the Server Script to calculate distances.',true);return;}
+    const query={...state.selection,fingerprint:report.fingerprint,calculation_token:report.calculation_token};
+    for(let i=0;i<pending.length;i+=state.config.batch_size){
+      const batch=pending.slice(i,i+state.config.batch_size);status('Calculating journey distances… '+Math.min(i+batch.length,pending.length)+' / '+pending.length);
+      const data=await api('calculate',{...query,signed_legs:JSON.stringify(batch.map(leg=>({payload:leg.signed_payload,signature:leg.signature})))},true);
+      data.results.forEach(result=>{const leg=report.legs.find(item=>item.id===result.id);if(!leg||stableJSON(leg.from)!==stableJSON(result.from)||stableJSON(leg.to)!==stableJSON(result.to))throw new Error('Journey records changed. Refresh the visits.');state.results.set(result.id,result);});
+      render();
+    }
+    const t=totals();status(!t.complete?'Some distances could not be calculated. Each affected event shows the reason.':'');
+  }
+  async function loadVisits(){
+    if(state.busy||!state.selection)return;
+    setBusy(true);state.report=null;state.results.clear();el('cards').replaceChildren();el('total').textContent='Loading…';status('Loading completed visits…');
+    try{
+      const report=await api('fetch',state.selection);if(report.api_version!==3||!Array.isArray(report.cards))throw new Error('Update both the Server Script and webpage using the matching completed-visits files, then refresh.');
+      state.report=report;render();await calculate();
+    }catch(error){status(error.message,true);if(!state.report)el('total').textContent='Unavailable';}
+    finally{setBusy(false);render();}
+  }
+  function addEmployee(person){if(person&&person.name)state.people.set(person.name,person);}
+  function closeSuggestions(){el('employee-suggestions').hidden=true;el('employee-search').setAttribute('aria-expanded','false');el('employee-search').removeAttribute('aria-activedescendant');state.activeSuggestion=-1;}
+  function selectEmployee(person){
+    state.employeeVersion++;clearTimeout(employeeTimer);
+    addEmployee(person);el('employee').value=person.name;el('employee-search').value=person.employee_name;
+    el('selected-employee').textContent='Selected: '+person.employee_name+' · '+person.name;el('employee-note').textContent='';closeSuggestions();
+  }
+  function highlightSuggestion(index){
+    const buttons=el('employee-suggestions').querySelectorAll('[role="option"]');if(!buttons.length)return;
+    state.activeSuggestion=(index+buttons.length)%buttons.length;
+    buttons.forEach((button,i)=>button.setAttribute('aria-selected',String(i===state.activeSuggestion)));
+    const active=buttons[state.activeSuggestion];el('employee-search').setAttribute('aria-activedescendant',active.id);active.scrollIntoView({block:'nearest'});
+  }
+  function fillEmployees(rows){
+    const options=rows.slice();const selected=el('employee').value;const person=state.people.get(selected);
+    if(!el('employee-search').value.trim()&&person&&!options.some(row=>row.name===selected))options.unshift(person);
+    state.employeeMatches=options;state.activeSuggestion=-1;el('employee-suggestions').replaceChildren();
+    options.forEach((row,index)=>{addEmployee(row);const button=document.createElement('button');button.type='button';button.className='sv-suggestion';button.id='sv-employee-option-'+index;button.setAttribute('role','option');button.setAttribute('aria-selected','false');button.tabIndex=-1;
+      button.append(textNode('strong',row.employee_name),textNode('small',row.name+(row.company?' · '+row.company:'')));
+      button.addEventListener('mousedown',event=>event.preventDefault());button.addEventListener('click',()=>selectEmployee(row));el('employee-suggestions').appendChild(button);
+    });
+    if(!options.length)el('employee-suggestions').appendChild(textNode('div','No matching employees. Try another name or ID.','sv-suggestion-message'));
+    if(document.activeElement===el('employee-search')){el('employee-suggestions').hidden=false;el('employee-search').setAttribute('aria-expanded','true');el('employee-search').removeAttribute('aria-activedescendant');}
+  }
+  async function loadEmployees(){
+    const version=++state.employeeVersion;
+    try{const data=await api('employees',{search:el('employee-search').value});if(version!==state.employeeVersion)return;
+      fillEmployees(data.employees||[]);el('employee-note').textContent=data.has_more?'Showing up to 50 matches. Keep typing to narrow the suggestions.':data.employees?.length?'Choose a suggestion, or use the arrow keys and Enter.':'No matching readable employees.';
+    }catch(error){if(version===state.employeeVersion)el('employee-note').textContent=error.message;}
+  }
+  function openFilters(){el('from').value=state.selection?.from_date||state.config.from_date;el('to').value=state.selection?.to_date||state.config.to_date;el('employee-search').value='';el('employee').value=state.selection?.employee||state.config.employee||'';const selected=state.people.get(el('employee').value);el('selected-employee').textContent=selected?'Selected: '+selected.employee_name+' · '+selected.name:'';fillEmployees(Array.from(state.people.values()));closeSuggestions();el('filter-dialog').showModal();if(state.config.can_select_employee)loadEmployees();}
+  function openReport(card){
+    const content=el('report-content');content.replaceChildren(textNode('h3',card.title));const dl=document.createElement('dl');
+    const add=(label,value)=>{dl.append(textNode('dt',label),textNode('dd',value||'Not recorded'));};
+    add('Event',card.id);add('Employee',state.report.employee.employee_name);add('Status','Completed');add('Time',dateLabel(card.time));add('Location',card.location);add('Distance',cardDistance(card));if(card.notes.length)add('Report notes',card.notes.join('\n\n'));content.appendChild(dl);
+    const legs=state.report.legs.filter(leg=>card.leg_ids.includes(leg.id));
+    if(!legs.length)content.appendChild(textNode('p','No completed Visit journey leg is recorded for this Event.'));
+    legs.forEach(leg=>{const block=document.createElement('div');block.className='sv-leg';const result=state.results.get(leg.id);block.append(textNode('strong',result?.status==='ok'?distance(result.meters):result?.error||leg.error||'Calculation pending'));
+      const description=point=>point?point.event+' · '+dateLabel(point.time)+'\n'+(point.coordinates?point.coordinates.join(', '):'Coordinates unavailable'):'Employee check-in unavailable';
+      block.append(textNode('p','From: '+description(leg.from)),textNode('p','To: '+description(leg.to)));content.appendChild(block);});
+    el('report-dialog').showModal();
+  }
+  let employeeTimer;
+  el('employee-search').addEventListener('input',()=>{clearTimeout(employeeTimer);state.employeeVersion++;el('employee').value='';el('selected-employee').textContent='Choose an employee from the suggestions.';state.employeeMatches=[];state.activeSuggestion=-1;el('employee-suggestions').replaceChildren(textNode('div','Searching…','sv-suggestion-message'));el('employee-suggestions').hidden=false;el('employee-search').setAttribute('aria-expanded','true');el('employee-search').removeAttribute('aria-activedescendant');employeeTimer=setTimeout(loadEmployees,250);});
+  el('employee-search').addEventListener('focus',()=>{if(state.employeeMatches.length)fillEmployees(state.employeeMatches);else loadEmployees();});
+  el('employee-search').addEventListener('keydown',event=>{
+    if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();el('employee-suggestions').hidden=false;el('employee-search').setAttribute('aria-expanded','true');highlightSuggestion(state.activeSuggestion+(event.key==='ArrowDown'?1:-1));}
+    else if(event.key==='Enter'&&!el('employee-suggestions').hidden&&state.employeeMatches.length){event.preventDefault();selectEmployee(state.employeeMatches[Math.max(0,state.activeSuggestion)]);}
+    else if(event.key==='Escape'&&!el('employee-suggestions').hidden){event.preventDefault();event.stopPropagation();closeSuggestions();}
+  });
+  root.addEventListener('pointerdown',event=>{if(!el('employee-field').contains(event.target))closeSuggestions();});
+  el('search').addEventListener('input',render);
+  root.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>el(button.dataset.close).close()));
+  el('open-filter').addEventListener('click',openFilters);
+  el('filter-form').addEventListener('submit',event=>{event.preventDefault();if(state.busy||!el('filter-form').reportValidity())return;
+    const employee=state.config.can_select_employee?el('employee').value:state.config.employee;
+    if(!employee){el('employee-note').textContent='Choose an employee.';return;}
+    state.selection={employee,from_date:el('from').value,to_date:el('to').value};el('filter-dialog').close();loadVisits();
+  });
+  el('this-month').addEventListener('click',()=>{el('from').value=state.config.from_date;el('to').value=state.config.to_date;});
+  el('refresh').addEventListener('click',loadVisits);
+  el('retry').addEventListener('click',async()=>{if(state.busy)return;setBusy(true);try{await calculate();}catch(error){status(error.message,true);}finally{setBusy(false);render();}});
+  el('back').addEventListener('click',()=>{if(history.length>1)history.back();else window.location.assign('/app');});
+  async function start(){
+    setBusy(true);
+    try{
+      const config=await api('bootstrap');if(config.api_version!==3)throw new Error('Save the matching completed-visits Server Script first, then refresh this page.');state.config=config;
+      addEmployee(config.current_employee);el('employee-field').hidden=!config.can_select_employee;
+      state.selection={employee:config.employee||'',from_date:config.from_date,to_date:config.to_date};el('employee').value=config.employee||'';fillEmployees(Array.from(state.people.values()));
+      setBusy(false);
+      if(state.selection.employee)await loadVisits();
+      else if(config.can_select_employee){status('Select an employee using the filter button.');openFilters();}
+      else{el('total').textContent='Unavailable';status('Your login is not linked to an Employee. Ask your ERP administrator.',true);}
+    }catch(error){el('total').textContent='Unavailable';status(error.message,true);setBusy(true);}
+  }
+  start();
+})();
+</script>

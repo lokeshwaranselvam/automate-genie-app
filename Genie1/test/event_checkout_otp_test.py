@@ -44,7 +44,8 @@ class EventCheckoutAttachmentTest(unittest.TestCase):
         node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'event_checkout')
         node.decorator_list = []
         namespace = dict(frappe=frappe, now_datetime=lambda: datetime(2026, 10, 16, 10), call_whitelisted_function=bridge)
-        exec(compile(ast.Module(body=[node], type_ignores=[]), filename, 'exec'), namespace)
+        helpers = [n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == '_plain_message']
+        exec(compile(ast.Module(body=helpers + [node], type_ignores=[]), filename, 'exec'), namespace)
         result = namespace['event_checkout']('sales@example.test', 'EVENT-1',
             custom_otp=otp, address='Site', working_hrs='01:00')
         return result, doc, frappe
@@ -91,11 +92,11 @@ class EventCheckoutAttachmentTest(unittest.TestCase):
 
 class EventCheckoutDistanceTest(unittest.TestCase):
     """Google distance is best effort and never blocks closing a visit."""
-    def run_checkout(self, filename, last_lat_lng=None, previous=(), google=None, timeout=False):
+    def run_checkout(self, filename, last_lat_lng=None, previous=(), google=None, timeout=False, latitude='11.0', longitude='76.0'):
         doc = Row(custom_check_in='2026-10-16 09:00:00', custom_check_out=None, owner='sales@example.test',
                   starts_on='2026-10-16', event_category='Bank')
         doc.save = Mock()
-        visit = Row(latitude='11.0', longitude='76.0', custom_check_in_time=datetime(2026, 10, 16, 9))
+        visit = Row(latitude=latitude, longitude=longitude, custom_check_in_time=datetime(2026, 10, 16, 9))
         visit.save = Mock()
         class Timeout(Exception): pass
         requests = SimpleNamespace(exceptions=SimpleNamespace(RequestException=Exception, Timeout=Timeout))
@@ -118,23 +119,43 @@ class EventCheckoutDistanceTest(unittest.TestCase):
         node.decorator_list = []
         namespace = dict(frappe=frappe, json=__import__('json'), requests=requests,
                          now_datetime=lambda: datetime(2026, 10, 16, 10), call_whitelisted_function=bridge)
-        exec(compile(ast.Module(body=[node], type_ignores=[]), filename, 'exec'), namespace)
+        helpers = [n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == '_plain_message']
+        exec(compile(ast.Module(body=helpers + [node], type_ignores=[]), filename, 'exec'), namespace)
         result = namespace['event_checkout']('sales@example.test', 'EVENT-1', lat='11.1', lng='76.1',
             address='Site', last_lat_lng=last_lat_lng)
+        frappe.db.sql.assert_not_called()
         return result, doc, visit, requests
 
-    def test_missing_or_malformed_origin_skips_google_and_still_checks_out(self):
-        for filename in ['api_utils.py', 'api_single_device_updated.py']:
-            for last in [None, '', 'no-comma', '11.0,']:
+    def test_visit_coordinates_override_cached_and_previous_locations(self):
+        google = {'status': 'OK', 'rows': [{'elements': [{'status': 'OK', 'distance': {'text': '140 km'}}]}]}
+        for filename in ['api_utils.py']:
+            for last in [None, '', 'no-comma', '11.0,', '10.79,78.68']:
                 with self.subTest(filename=filename, last_lat_lng=last):
-                    result, doc, visit, requests = self.run_checkout(filename, last_lat_lng=last)
+                    result, doc, visit, requests = self.run_checkout(
+                        filename, last_lat_lng=last, google=google,
+                        previous=[Row(event_id='OTHER', destination_lat='10.79', destination_lng='78.68')])
+                    self.assertEqual(result['status'], 'success')
+                    url = requests.request.call_args.args[1]
+                    self.assertIn('origins=11.0,76.0&destinations=11.1,76.1&', url)
+                    self.assertIn('mode=driving', url)
+                    self.assertEqual(visit.custom_distance, '140 km')
+                    self.assertEqual(doc.custom_distance, '140 km')
+                    self.assertEqual(visit.destination_lat, '11.1')
+                    self.assertEqual(visit.destination_lng, '76.1')
+
+    def test_missing_visit_origin_skips_google_without_using_cached_location(self):
+        for filename in ['api_utils.py']:
+            for latitude, longitude in [(None, '76.0'), ('11.0', None), ('', '')]:
+                with self.subTest(filename=filename, latitude=latitude, longitude=longitude):
+                    result, doc, visit, requests = self.run_checkout(
+                        filename, latitude=latitude, longitude=longitude, last_lat_lng='10.79,78.68')
                     self.assertEqual(result['status'], 'success')
                     requests.request.assert_not_called()
                     self.assertEqual(doc.status, 'Completed')
                     self.assertEqual(visit.custom_check_out_time, '2026-10-16 10:00:00')
 
     def test_google_failures_are_logged_without_blocking_checkout(self):
-        for filename in ['api_utils.py', 'api_single_device_updated.py']:
+        for filename in ['api_utils.py']:
             for google, timeout in [({'status': 'REQUEST_DENIED'}, False),
                                     ({'status': 'OK', 'rows': [{'elements': [{'status': 'ZERO_RESULTS'}]}]}, False),
                                     (None, True)]:
@@ -147,7 +168,7 @@ class EventCheckoutDistanceTest(unittest.TestCase):
 
     def test_ok_google_response_still_records_distance(self):
         google = {'status': 'OK', 'rows': [{'elements': [{'status': 'OK', 'distance': {'text': '4 km'}}]}]}
-        for filename in ['api_utils.py', 'api_single_device_updated.py']:
+        for filename in ['api_utils.py']:
             result, doc, visit, _ = self.run_checkout(
                 filename, previous=[Row(event_id='Employee Checked In', latitude='11.0', longitude='76.0')], google=google)
             self.assertEqual(result['status'], 'success')

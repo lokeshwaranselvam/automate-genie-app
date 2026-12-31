@@ -8,6 +8,46 @@ from frappe.utils import now, now_datetime
 from frappe.utils import nowdate,getdate
 from frappe.core.doctype.user.user import generate_keys
 
+
+def _plain_message(message):
+    """Convert user-facing HTML messages to readable text, without changing data."""
+    from html import unescape
+    from html.parser import HTMLParser
+
+    class MessageParser(HTMLParser):
+        breaks = {"br", "p", "div", "li", "ul", "ol", "tr", "table", "blockquote",
+                  "h1", "h2", "h3", "h4", "h5", "h6", "pre", "hr"}
+
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.parts = []
+            self.hidden = 0
+
+        def handle_starttag(self, tag, attrs):
+            if tag in {"script", "style"}:
+                self.hidden += 1
+            elif not self.hidden and tag in self.breaks:
+                self.parts.append("\n")
+
+        def handle_endtag(self, tag):
+            if tag in {"script", "style"}:
+                self.hidden = max(0, self.hidden - 1)
+            elif not self.hidden and tag in self.breaks:
+                self.parts.append("\n")
+            elif not self.hidden and tag in {"td", "th"}:
+                self.parts.append(" ")
+
+        def handle_data(self, data):
+            if not self.hidden:
+                self.parts.append(data)
+
+    parser = MessageParser()
+    parser.feed(unescape(str(message or "")))
+    parser.close()
+    lines = (" ".join(line.split()) for line in "".join(parser.parts).splitlines())
+    return "\n".join(line for line in lines if line)
+
+
 @frappe.whitelist(allow_guest=True, methods=["POST"])
 def login(usr, pwd, device_key=None, platform=None, android_id=None):
     # Keep this public method path; implementation is isolated from visits and attendance.
@@ -533,7 +573,7 @@ def checkout(user, lat=None, lng=None, address=None,lastCheckoutAddress= None,di
     except Exception as e:
         frappe.db.rollback()
         frappe.log_error(title = f"Error on checkout-{user}",message = frappe.get_traceback())
-        frappe.local.response["message"] = (str(e) if isinstance(e, frappe.ValidationError) or str(e) == "Google distance lookup timed out. Please retry checkout." else "Unable to complete the request. Please try again.")
+        frappe.local.response["message"] = (_plain_message(e) if isinstance(e, frappe.ValidationError) or str(e) == "Google distance lookup timed out. Please retry checkout." else "Unable to complete the request. Please try again.")
         frappe.local.response["http_status_code"] = 500
     finally:
         if attendance_lock:
@@ -615,7 +655,7 @@ def event_checkin(user, event_id, lat=None, lng=None, address= None):
         decision = call_whitelisted_function("mobile_business_policy", feature="visit", action="get", event_id=event_id)["policy"]
         action = decision["actions"]["check_in"]
         if user != frappe.session.user or not action["allowed"]:
-            return {"status": "error", "message": action["reason"] or "This action is unavailable for your user."}
+            return {"status": "error", "message": _plain_message(action["reason"]) or "This action is unavailable for your user."}
         doc = frappe.get_doc("Event", event_id)
 
         current_time = now_datetime().strftime("%Y-%m-%d %H:%M:%S")
@@ -644,7 +684,7 @@ def event_checkin(user, event_id, lat=None, lng=None, address= None):
     except Exception as e:
         frappe.db.rollback()
         frappe.log_error(title = f"Error on Event checkin-{user}",message = frappe.get_traceback())
-        return {"status": "error", "message": (str(e) if isinstance(e, frappe.ValidationError) else "Unable to complete the request. Please try again.")}
+        return {"status": "error", "message": (_plain_message(e) if isinstance(e, frappe.ValidationError) else "Unable to complete the request. Please try again.")}
 
 
 @frappe.whitelist(allow_guest = False)
@@ -656,7 +696,7 @@ def event_checkout(user, event_id, lat=None, lng=None , address= None,working_hr
         decision = call_whitelisted_function("mobile_business_policy", feature="visit", action="get", event_id=event_id)["policy"]
         action = decision["actions"]["check_out"]
         if user != frappe.session.user or not action["allowed"]:
-            return {"status": "error", "message": action["reason"] or "This action is unavailable for your user."}
+            return {"status": "error", "message": _plain_message(action["reason"]) or "This action is unavailable for your user."}
         doc = frappe.get_doc("Event", event_id)
         
         if not doc.custom_check_in:
@@ -675,31 +715,6 @@ def event_checkout(user, event_id, lat=None, lng=None , address= None,working_hr
 
         if existing_visit_record:
             visit = frappe.get_doc("Visit",existing_visit_record)
-
-            lat_str, lng_str = None, None
-            if last_lat_lng:
-                parts = str(last_lat_lng).split(',')
-                if len(parts) == 2 and parts[0].strip() and parts[1].strip():
-                    lat_str, lng_str = parts[0].strip(), parts[1].strip()
-
-            else:
-                previous_visit = frappe.db.sql("""
-                SELECT *
-                FROM `tabVisit`
-                WHERE owner = %(user)s AND event_id != %(event_id)s
-                ORDER BY creation DESC
-                LIMIT 1
-            """, {"user": user, "event_id": event_id}, as_dict=True)
-
-                if previous_visit:
-                    prev = previous_visit[0]
-                    if prev.event_id == "Employee Checked In":
-                        lat_str = prev.get("latitude")
-                        lng_str = prev.get("longitude")
-                    else:
-                        lat_str = prev.get("destination_lat")
-                        lng_str = prev.get("destination_lng")
-
 
             if lat and lng:
                 visit.destination_lat = lat
@@ -723,9 +738,9 @@ def event_checkout(user, event_id, lat=None, lng=None , address= None,working_hr
             visit.custom_check_out_time = current_time
             # Distance is best effort: without a valid origin the Google call is
             # skipped so the visit can still be checked out.
-            if visit.latitude and visit.longitude and lat and lng and lat_str and lng_str:
-                origin = f"{lat_str},{lng_str}"
-                destination = f"{lat},{lng}"
+            if visit.latitude and visit.longitude and lat and lng:
+                origin = f"{visit.latitude},{visit.longitude}"
+                destination = f"{visit.destination_lat},{visit.destination_lng}"
                 
                 api_key = frappe.conf.get("google_maps_api_key") or frappe.throw("Google Maps is not configured on the server. Contact your administrator.")
                 visit.custom_from_google_api = 1
@@ -788,7 +803,7 @@ def event_checkout(user, event_id, lat=None, lng=None , address= None,working_hr
         
         frappe.db.rollback()
         frappe.log_error(title = f"Error on Event checkout-{user}",message = frappe.get_traceback())
-        return {"status": "error", "message": (str(e) if isinstance(e, frappe.ValidationError) else "Unable to complete the request. Please try again.")}
+        return {"status": "error", "message": (_plain_message(e) if isinstance(e, frappe.ValidationError) else "Unable to complete the request. Please try again.")}
 
 @frappe.whitelist(methods=["POST"])
 def generate_keys(user: str):
