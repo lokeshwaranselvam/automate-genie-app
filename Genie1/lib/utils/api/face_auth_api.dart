@@ -212,10 +212,20 @@ class FaceAuthApi {
   Future<String> _loadDeskCsrfToken(
     ({String user, Map<String, String> headers}) auth,
   ) async {
-    final response = await _getFollowingSameOriginRedirects(
+    var response = await _getFollowingSameOriginRedirects(
       site.resolve('app'),
       auth.headers,
     );
+    // The first Desk load of a new login session can fail on the server and
+    // then succeed. This is a read-only GET, so retry server errors briefly.
+    for (var retry = 1; retry <= 2 && response.statusCode >= 500; retry++) {
+      await Future<void>.delayed(Duration(milliseconds: 500 * retry));
+      await assertSessionUser(auth.user);
+      response = await _getFollowingSameOriginRedirects(
+        site.resolve('app'),
+        auth.headers,
+      );
+    }
     if (response.statusCode != 200) {
       throw StateError(
         'ERP could not initialize the face session token '
@@ -334,8 +344,10 @@ class FaceAuthApi {
       throw StateError('Take your first-login selfie first.');
     }
     final uri = site.resolve(status.referenceUrl!);
-    if (uri.origin != site.origin || !uri.path.startsWith('/private/files/')) {
-      throw StateError('ERP returned an invalid private face photo URL.');
+    if (uri.origin != site.origin ||
+        !(uri.path.startsWith('/private/files/') ||
+            uri.path.startsWith('/files/'))) {
+      throw StateError('ERP returned an invalid face photo URL.');
     }
     final auth = await _auth(expectedUser: status.currentUser);
     final request =

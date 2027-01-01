@@ -1,22 +1,43 @@
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:homegenie/utils/canteen_payment_webview.dart';
+import 'package:homegenie/utils/site_url.dart';
 
 void main() {
+  setUp(
+    () => dotenv.testLoad(fileInput: 'SITE_URL=https://erp.example.test/'),
+  );
+
   test('payment support is limited to the HTTPS Canteen page', () {
     expect(
       isCanteenPaymentPage(
-        Uri.parse('https://erp.homegeniegroup.in/Genieone-Canteen'),
+        Uri.parse('https://erp.example.test/Genieone-Canteen'),
       ),
       isTrue,
     );
     for (final url in [
-      'http://erp.homegeniegroup.in/Genieone-Canteen',
+      'http://erp.example.test/Genieone-Canteen',
       'https://other.example/Genieone-Canteen',
-      'https://erp.homegeniegroup.in/GOAD',
-      'https://erp.homegeniegroup.in/Genieone-Canteen-extra',
+      'https://erp.example.test/GOAD',
+      'https://erp.example.test/Genieone-Canteen-extra',
     ]) {
       expect(isCanteenPaymentPage(Uri.parse(url)), isFalse, reason: url);
     }
+  });
+
+  test('changing only SITE_URL moves every ERP page to the new site', () {
+    dotenv.testLoad(fileInput: 'SITE_URL = https://new.example.test');
+    expect(sitePageUrl('/TG'), 'https://new.example.test/TG');
+    expect(
+      isCanteenPaymentPage(Uri.parse(sitePageUrl('/Genieone-Canteen'))),
+      isTrue,
+    );
+    expect(
+      isCanteenPaymentPage(
+        Uri.parse('https://erp.example.test/Genieone-Canteen'),
+      ),
+      isFalse,
+    );
   });
 
   test('UPI links retain the original payment parameters', () {

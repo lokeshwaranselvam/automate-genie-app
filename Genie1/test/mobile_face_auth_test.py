@@ -48,7 +48,7 @@ class Document(Row):
         if self.doctype == "File":
             content = self.get_content()
             self.content_hash = hashlib.sha256(content).hexdigest()
-            self.file_url = "/private/files/" + name + ".jpg"
+            self.file_url = ("/private/files/" if self.is_private else "/files/") + name + ".jpg"
         store[name] = self
         return self
 
@@ -108,10 +108,13 @@ class MobileFaceAuthTest(unittest.TestCase):
 
     def exists(self, doctype, name):
         if doctype == "Has Role":
-            self.assertEqual(name, {"parent": self.frappe.session.user,
-                "parenttype": "User", "parentfield": "roles", "role": "IOS User"})
+            # The attach script still checks only IOS User.
+            self.assertIn(name["role"], ["IOS User", ["in", ["IOS User", "Housekeeping"]]])
+            self.assertEqual({key: value for key, value in name.items() if key != "role"},
+                {"parent": self.frappe.session.user, "parenttype": "User", "parentfield": "roles"})
             self.role_checks.append(name.copy())
-            return name["role"] in self.roles
+            allowed = name["role"][1] if isinstance(name["role"], list) else [name["role"]]
+            return any(role in self.roles for role in allowed)
         if doctype == "ToDo" and isinstance(name, dict):
             return any(
                 row.get("doctype") == "ToDo"
@@ -200,12 +203,14 @@ class MobileFaceAuthTest(unittest.TestCase):
         self.frappe.session.user = "another@example.test"
         self.assertFalse(self.run_api()["enrolled"])
 
-    def test_first_photo_is_private_and_attached_only_to_authenticated_user(self):
+    def test_first_photo_is_public_and_attached_only_to_authenticated_user(self):
         result = self.enroll(user="other@example.test", attached_to_name="other@example.test")
         doc = self.store[result["reference_file"]["name"]]
         self.assertEqual((doc.attached_to_doctype, doc.attached_to_name, doc.owner),
                          ("User", self.user, self.user))
-        self.assertEqual(doc.is_private, 1)
+        self.assertEqual(doc.is_private, 0)
+        self.assertTrue(doc.file_url.startswith("/files/"))
+        self.assertRegex(doc.file_name, r"^genie-face-reference-v1-[0-9a-f]{24}\.jpg$")
         self.assertEqual(doc.content, self.jpg)
         self.assertEqual(doc.decode_calls, 1)
         self.assertEqual(self.run_api()["reference_file"], result["reference_file"])
@@ -279,9 +284,28 @@ class MobileFaceAuthTest(unittest.TestCase):
                 self.run_api("enroll", image_base64=self.encoded, csrf_token="csrf-test", **params)
         self.assertFalse(self.store)
 
-    def test_tampered_public_or_other_owner_reference_fails_closed(self):
+    def test_public_and_private_references_are_accepted_by_default(self):
         name = self.enroll()["reference_file"]["name"]
-        for field, value in [("is_private", 0), ("owner", "other@example.test"),
+        for private, folder in [(0, "/files/"), (1, "/private/files/")]:
+            self.store[name].is_private = private
+            self.store[name].file_url = folder + name + ".jpg"
+            self.assertEqual(self.run_api()["reference_file"]["url"], folder + name + ".jpg")
+
+    def test_private_setting_stores_private_and_rejects_public(self):
+        off = "private_photo_required = False"
+        self.assertEqual(self.script.count(off), 1)
+        self.script = self.script.replace(off, "private_photo_required = True")
+        name = self.enroll()["reference_file"]["name"]
+        doc = self.store[name]
+        self.assertEqual((doc.is_private, doc.file_name), (1, "genie-face-reference-v1.jpg"))
+        self.assertTrue(self.run_api()["enrolled"])
+        doc.is_private, doc.file_url = 0, "/files/" + name + ".jpg"
+        with self.assertRaisesRegex(ValueError, "reference is invalid"):
+            self.run_api()
+
+    def test_tampered_or_other_owner_reference_fails_closed(self):
+        name = self.enroll()["reference_file"]["name"]
+        for field, value in [("file_url", "https://other.example.test/x.jpg"), ("owner", "other@example.test"),
                              ("attached_to_name", "other@example.test")]:
             doc = self.store[name]
             original = doc[field]
@@ -410,6 +434,35 @@ class MobileFaceGuardTest(unittest.TestCase):
         values.update(params)
         self.run_guard("mobile_face_employee_checkin_guard",
                        Document(employee="EMP-1", log_type="IN"), **values)
+
+    def test_housekeeping_is_exempt_from_status_and_guard(self):
+        self.roles = {"Housekeeping"}
+        self.assertFalse(self.run_api()["face_required"])
+        self.run_guard("mobile_face_employee_checkin_guard",
+                       Document(employee="EMP-1", log_type="IN"), cmd="company.api.checkin")
+
+    def test_pwa_shutter_receipt_works_with_public_photo(self):
+        model = "human-faceres-fivepoint-rgb-1024-v1"
+        shutter = dict(model_version=model, capture_mode="shutter", blink_completed=False)
+        reference = self.run_api("enroll", image_base64=self.encoded,
+                                 csrf_token="csrf-test", **shutter)["reference_file"]
+        self.assertTrue(reference["url"].startswith("/files/"))
+        params = dict(csrf_token="csrf-test", reference_file=reference["name"],
+                      reference_version=reference["version"], verification_action="attendance_in",
+                      latitude=12.9, longitude=77.6, **shutter)
+        with self.assertRaisesRegex(ValueError, "did not match"):
+            self.run_api("record_verification", similarity=0.64, **params)
+        receipt = self.run_api("record_verification", similarity=0.7, **params)
+        self.daily(receipt)
+        self.assertTrue(json.loads(self.store[receipt["record_id"]].content)["used"])
+
+    def test_public_reference_is_accepted_by_attendance_guard(self):
+        name = self.enroll()["reference_file"]["name"]
+        self.store[name].is_private = 0
+        self.store[name].file_url = "/files/" + name + ".jpg"
+        receipt = self.verify()
+        self.daily(receipt)
+        self.assertTrue(json.loads(self.store[receipt["record_id"]].content)["used"])
 
     def attach_daily_photo(self, receipt, **params):
         values = dict(cmd="company.api.checkin", face_verification=receipt["record_id"])

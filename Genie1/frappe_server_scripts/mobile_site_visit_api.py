@@ -4,10 +4,13 @@
 #   Allow Guest: Disabled
 #   Enable Rate Limit: Enabled
 #
+# Customer visits are created against CRM Deal. Request/response names such as
+# "opportunity" are kept so installed apps keep working; they carry a Deal ID.
+#
 # GET  /api/method/mobile_site_visit?action=can_create
 # GET  /api/method/mobile_site_visit?action=get
 # GET  /api/method/mobile_site_visit?action=search_by_mobile&mobile=98765
-# GET  /api/method/mobile_site_visit?action=search_opportunities&query=CRM-OPP
+# GET  /api/method/mobile_site_visit?action=search_opportunities&query=CRM-DEAL
 # GET  /api/method/mobile_site_visit?action=get_references&category=Measurement&mobile=98765
 # Measurement/Installation create_event uses reference_name/reference_doctype
 # plus the Event map fields; company remains a read-only reference detail.
@@ -26,7 +29,7 @@ current_user = frappe.session.user
 schedule_interval_minutes = 15
 schedule_allow_past = False
 schedule_earliest_booking_date = ""
-tracking_allowed_roles = ["Sales User", "Designer"]
+tracking_allowed_roles = ["Sales User", "Designers"]
 tracking_user_overrides = {}
 # Optional UI visibility overrides; these never grant create/edit permissions.
 feature_visibility_overrides = {}
@@ -108,12 +111,12 @@ if action in ["get", "get_references", "create_event"]:
             "Homegenie Building Products Private Limited",
         ]:
             allowed_category_names = [
-                "sitevisit", "installation", "collection", "measurement", "complaintvisit",
+                "sitevisit", "installation", "collection", "measurement", "complaintvisit","headofficech",
             ]
         elif employee_company in [
             "Doortisan Creations Private Limited", "Timbe Windows Private Limited",
         ]:
-            allowed_category_names = ["measurement", "collection", "sitevisit"]
+            allowed_category_names = ["measurement", "collection", "sitevisit","headofficech",]
         else:
             # Existing Sales Manager behavior: all configured categories.
             allowed_category_names = None
@@ -195,9 +198,9 @@ if action in ["get", "create_event"]:
 def get_opportunity(opportunity_name):
     if not opportunity_name:
         return None
-    if not frappe.db.exists("Opportunity", opportunity_name):
+    if not frappe.db.exists("CRM Deal", opportunity_name):
         return None
-    return frappe.get_doc("Opportunity", opportunity_name)
+    return frappe.get_doc("CRM Deal", opportunity_name)
 
 
 def field_names(meta):
@@ -205,8 +208,8 @@ def field_names(meta):
 
 
 def get_opportunity_location_table():
-    """Find the Opportunity child table by its actual child field schema."""
-    opportunity_meta = frappe.get_meta("Opportunity")
+    """Find the Deal child table by its actual child field schema."""
+    opportunity_meta = frappe.get_meta("CRM Deal")
     for table_field in opportunity_meta.fields:
         if table_field.fieldtype != "Table" or not table_field.options:
             continue
@@ -221,8 +224,8 @@ def get_opportunity_location_table():
             return {"table_field": table_field, "child_meta": child_meta}
 
     frappe.throw(
-        "Opportunity has no child table containing location, latitude, "
-        "longitude, and location_type fields. Check the Opportunity Table field configuration."
+        "CRM Deal has no child table containing location, latitude, "
+        "longitude, and location_type fields. Check the CRM Deal Table field configuration."
     )
 
 
@@ -353,7 +356,7 @@ def get_mobile_opportunity_names(opportunity_meta, query_digits):
     names = []
     if mobile_fields:
         for row in frappe.get_all(
-            "Opportunity",
+            "CRM Deal",
             or_filters=[[fieldname, "like", pattern] for fieldname in mobile_fields],
             fields=["name"] + mobile_fields,
             limit_page_length=0,
@@ -362,15 +365,15 @@ def get_mobile_opportunity_names(opportunity_meta, query_digits):
                 names.append(row.name)
 
     available = field_names(opportunity_meta)
-    if "opportunity_from" in available and "party_name" in available:
-        lead_meta = frappe.get_meta("Lead")
+    if "lead" in available:
+        lead_meta = frappe.get_meta("CRM Lead")
         lead_mobile_fields = existing_fields(
             lead_meta, ["mobile_no", "phone", "whatsapp_no"]
         )
         lead_names = []
         if lead_mobile_fields:
             for lead in frappe.get_all(
-                "Lead",
+                "CRM Lead",
                 or_filters=[
                     [fieldname, "like", pattern] for fieldname in lead_mobile_fields
                 ],
@@ -381,10 +384,8 @@ def get_mobile_opportunity_names(opportunity_meta, query_digits):
                     lead_names.append(lead.name)
         if lead_names:
             for row in frappe.get_all(
-                "Opportunity",
-                filters={
-                    "opportunity_from": "Lead", "party_name": ["in", lead_names],
-                },
+                "CRM Deal",
+                filters={"lead": ["in", lead_names]},
                 fields=["name"],
                 limit_page_length=0,
             ):
@@ -394,23 +395,11 @@ def get_mobile_opportunity_names(opportunity_meta, query_digits):
 
 
 def get_opportunities(query_digits=None, text_query=None):
-    """Fetch form fields only for the dropdown or matching phone results."""
-    opportunity_meta = frappe.get_meta("Opportunity")
-    available = field_names(opportunity_meta)
-    title_field = "name"
-    for candidate in [
-        "title", opportunity_meta.title_field, "opportunity_name", "customer_name",
-    ]:
-        if candidate and candidate != "party_name" and candidate in available:
-            title_field = candidate
-            break
-    opportunity_fields = ["name", "owner"]
-    for candidate in [
-        title_field, "party_name", "custom_product_enquired", "opportunity_owner",
-        "contact_mobile", "phone",
-    ]:
-        if candidate in available and candidate not in opportunity_fields:
-            opportunity_fields.append(candidate)
+    """Fetch Deal form fields only for the dropdown or matching phone results."""
+    opportunity_meta = frappe.get_meta("CRM Deal")
+    opportunity_fields = ["name", "owner"] + existing_fields(opportunity_meta, [
+        "lead_name", "organization", "custom_brand", "deal_owner", "mobile_no", "phone",
+    ])
     filters = {}
     if query_digits:
         names = get_mobile_opportunity_names(opportunity_meta, query_digits)
@@ -419,16 +408,11 @@ def get_opportunities(query_digits=None, text_query=None):
         filters = {"name": ["in", names]}
 
     if text_query:
-        search_fields = ["name"]
-        for candidate in [title_field, "opportunity_name", "customer_name"]:
-            if candidate == "party_name":
-                continue
-            if candidate in available and candidate not in search_fields:
-                search_fields.append(candidate)
+        search_fields = ["name"] + existing_fields(opportunity_meta, ["lead_name", "organization"])
         # Escape LIKE wildcards so input is treated as literal search text.
         pattern = "%" + text_query.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         opportunities = frappe.get_list(
-            "Opportunity",
+            "CRM Deal",
             or_filters=[[fieldname, "like", pattern] for fieldname in search_fields],
             fields=opportunity_fields,
             order_by="modified desc",
@@ -436,25 +420,29 @@ def get_opportunities(query_digits=None, text_query=None):
         )
     else:
         opportunities = frappe.get_all(
-            "Opportunity",
+            "CRM Deal",
             filters=filters,
             fields=opportunity_fields,
             order_by="modified desc",
             limit_page_length=0 if query_digits else 500,
         )
+    # The Deal brand may differ in letter case from the Event product options.
+    products = {}
+    for option in get_product_options():
+        products[option.strip().lower()] = option
     results = []
     for row in opportunities:
-        product = (row.get("custom_product_enquired") or "").strip()
-
+        customer = (row.get("lead_name") or "").strip()
+        organization = (row.get("organization") or "").strip()
         entry = {
             "name": row.name,
-            "title": row.get(title_field) or row.name,
-            "party_name": row.get("party_name") or "",
-            "contact_mobile": row.get("contact_mobile") or "",
+            "title": customer or organization or row.name,
+            "party_name": organization if customer else "",
+            "contact_mobile": row.get("mobile_no") or "",
             "phone": row.get("phone") or "",
-            "product_enquired": product,
+            "product_enquired": products.get((row.get("custom_brand") or "").strip().lower()) or "",
             "assigned_to": (
-                row.get("opportunity_owner") or row.get("owner") or current_user
+                row.get("deal_owner") or row.get("owner") or current_user
             ).strip(),
         }
         results.append(entry)
@@ -617,10 +605,10 @@ elif action == "search_by_mobile":
 elif action == "search_opportunities":
     text_query = frappe.form_dict.get("query") or ""
     if not isinstance(text_query, str):
-        frappe.throw("Enter an Opportunity ID or name.")
+        frappe.throw("Enter a Deal ID or name.")
     text_query = text_query.strip()
     if len(text_query) < 2 or len(text_query) > 140:
-        frappe.throw("Enter between 2 and 140 characters of the Opportunity ID or name.")
+        frappe.throw("Enter between 2 and 140 characters of the Deal ID or name.")
     frappe.response["message"] = {
         "status": "success",
         "action": "search_opportunities",
@@ -637,7 +625,7 @@ elif action == "save_location":
     longitude = frappe.utils.flt(frappe.form_dict.get("longitude"))
 
     if not opportunity_name or not map_link:
-        frappe.throw("Opportunity and map link are required.")
+        frappe.throw("Deal and map link are required.")
     if not location_type and (business_policy["fields"].get("location_type") or {}).get("required", False):
         frappe.throw("Choose a location type.")
     if latitude < -90 or latitude > 90 or longitude < -180 or longitude > 180:
@@ -645,7 +633,7 @@ elif action == "save_location":
 
     opportunity = get_opportunity(opportunity_name)
     if not opportunity:
-        frappe.throw("Choose an existing opportunity.")
+        frappe.throw("Choose an existing Deal.")
 
     location_type_config = get_location_types()
     allowed_types = location_type_config["options"]
@@ -728,7 +716,7 @@ elif action == "create_event":
     reference_doc = None
     if reference_doctype:
         if opportunity_name or location_row_name:
-            frappe.throw("This category must reference " + reference_doctype + ", not Opportunity.")
+            frappe.throw("This category must reference " + reference_doctype + ", not a Deal.")
         if supplied_doctype and supplied_doctype != reference_doctype:
             frappe.throw("The reference DocType does not match the event category.")
         if not reference_name or not frappe.db.exists(reference_doctype, reference_name):
@@ -746,10 +734,10 @@ elif action == "create_event":
     saved_location = None
     if direct_event:
         if opportunity_name or location_row_name:
-            frappe.throw("This category does not use an Opportunity location.")
+            frappe.throw("This category does not use a Deal location.")
     elif reference_doctype:
         if opportunity_name or location_row_name:
-            frappe.throw("This category uses an Event location without an Opportunity.")
+            frappe.throw("This category uses an Event location without a Deal.")
         map_link = (frappe.form_dict.get("map_link") or "").strip()
         location_type = (frappe.form_dict.get("location_type") or "").strip()
         latitude_value = str(frappe.form_dict.get("latitude") or "").strip()
@@ -777,10 +765,10 @@ elif action == "create_event":
         }
     else:
         if not opportunity_name or not location_row_name:
-            frappe.throw("Opportunity and location are required for this category.")
+            frappe.throw("Deal and location are required for this category.")
         opportunity = get_opportunity(opportunity_name)
         if not opportunity:
-            frappe.throw("Choose an existing opportunity.")
+            frappe.throw("Choose an existing Deal.")
         location_table = get_opportunity_location_table()
         table_field = location_table["table_field"]
         saved_location = None
@@ -795,7 +783,7 @@ elif action == "create_event":
                 }
                 break
         if not saved_location:
-            frappe.throw("The selected location does not belong to this opportunity.")
+            frappe.throw("The selected location does not belong to this Deal.")
 
     assigned_user = frappe.db.get_value(
         "User", {"name": assigned_to, "enabled": 1}, ["name", "full_name"], as_dict=True
@@ -862,8 +850,17 @@ elif action == "create_event":
         if "custom_location_type" in event_fields:
             event_doc.custom_location_type = saved_location["location_type"]
         # Existing event-location reporting reads the map URL from this field.
-        if "custom_validate" in event_fields:
+        # Deal Events leave it empty: OTP verification owns custom_validate, and
+        # any value there makes the visit look already verified. Their map is
+        # read from the Deal row instead.
+        if opportunity:
+            if "custom_deal_location" in event_fields:
+                event_doc.custom_deal_location = saved_location["name"]
+        elif "custom_validate" in event_fields:
             event_doc.custom_validate = saved_location["location"]
+    if opportunity and "reference_doctype" in event_fields and "reference_docname" in event_fields:
+        event_doc.reference_doctype = "CRM Deal"
+        event_doc.reference_docname = opportunity.name
     if "assigned_to" in event_fields:
         event_doc.assigned_to = assigned_to
     if product_enquired:
@@ -882,7 +879,7 @@ elif action == "create_event":
                 continue
             participant_row = {"doctype": field.options}
             participant_values = {
-                "reference_doctype": reference_doctype or ("Opportunity" if opportunity else "User"),
+                "reference_doctype": reference_doctype or ("CRM Deal" if opportunity else "User"),
                 "reference_docname": reference_name if reference_doc else (opportunity.name if opportunity else assigned_to),
                 "email": assigned_to,
                 "user": assigned_to,
@@ -906,7 +903,7 @@ elif action == "create_event":
 
     if saved_location and not duplicate_event:
         # Keep the coordinate comment used by the existing Event location report.
-        # Coordinates come from the saved Opportunity row or the direct Event pin.
+        # Coordinates come from the saved Deal row or the direct Event pin.
         coordinate_comment = frappe.get_doc(
             {
                 "doctype": "Comment",
@@ -946,7 +943,7 @@ elif action == "create_event":
         "event": event_doc.name,
         "alarm_queued": False,
         "alarm_sent": False,
-        "reference_doctype": reference_doctype or ("Opportunity" if opportunity else ""),
+        "reference_doctype": reference_doctype or ("CRM Deal" if opportunity else ""),
         "reference_name": reference_name if reference_doc else (opportunity.name if opportunity else ""),
         "opportunity": opportunity.name if opportunity else "",
         "location_row": saved_location["name"] if saved_location else "",

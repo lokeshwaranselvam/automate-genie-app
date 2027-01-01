@@ -550,11 +550,59 @@ void main() {
     },
   );
 
+  for (final (name, failures, code, loads) in [
+    ('recovers when the first Desk load fails', 1, 500, 2),
+    ('stops after two retries', 9, 500, 3),
+    ('does not retry a permission error', 9, 403, 1),
+  ]) {
+    test('face token $name', () async {
+      var desk = 0;
+      final api = apiWith(
+        MockClient((request) async {
+          if (request.url.path == '/app') {
+            desk++;
+            return desk <= failures
+                ? http.Response('', code)
+                : http.Response(
+                  '<script>frappe.csrf_token = "desk-session-token";</script>',
+                  200,
+                );
+          }
+          return response(statusMessage()..['csrf_token'] = '');
+        }),
+      );
+      if (failures < 3) {
+        expect((await api.status()).csrfToken, 'desk-session-token');
+      } else {
+        await expectLater(api.status(), throwsA(isA<StateError>()));
+      }
+      expect(desk, loads);
+    });
+  }
+
+  test('public same-origin reference can be downloaded', () async {
+    final api = apiWith(
+      MockClient((request) async {
+        expect(
+          request.url,
+          Uri.parse('https://erp.example.test/files/reference.jpg'),
+        );
+        expect(request.followRedirects, isFalse);
+        return http.Response.bytes(jpeg, 200);
+      }),
+    );
+    expect(
+      await api.downloadReference(enrolledStatus(url: '/files/reference.jpg')),
+      jpeg,
+    );
+  });
+
   for (final url in [
     'https://other.example.test/private/files/reference.jpg',
     'http://erp.example.test/private/files/reference.jpg',
     '//other.example.test/private/files/reference.jpg',
-    '/files/public-reference.jpg',
+    'https://other.example.test/files/reference.jpg',
+    '/files/../api/method/other',
     '/private/files/../../api/method/other',
   ]) {
     test(

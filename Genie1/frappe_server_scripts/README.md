@@ -247,7 +247,7 @@ before opening the page in the app.
 
 This flow uses the Android/iOS camera, ML Kit face detection/blink checks, and
 the bundled OpenCV Zoo SFace ONNX model for local 1:1 face matching. It does
-not call a paid recognition API. The first live selfie is stored as a private
+not call a paid recognition API. The first live selfie is stored as a
 Frappe File attached to the signed-in **User**; the app will not overwrite it.
 Face verification applies only to Employee attendance check-in and check-out.
 Only the enrollment image is stored. Each attendance selfie is matched locally,
@@ -279,7 +279,9 @@ requires this version before capturing attendance. Older server scripts must
 be replaced, otherwise the app displays an upgrade message. During rollout,
 old clients cannot parse the new receipt response and must be updated too.
 
-Enrollment still stores its private User reference JPEG. For attendance,
+Enrollment stores its User reference JPEG as public or private according to
+`private_photo_required` at the top of `mobile_face_auth.py` (default `False`: new
+photos are public, and both kinds are accepted). For attendance,
 `record_verification` creates only a system-owned Comment receipt with the
 user, reference version, action, model, score, blink assertion and GPS values.
 No attendance image is sent, decoded, stamped, inserted or attached. Even an

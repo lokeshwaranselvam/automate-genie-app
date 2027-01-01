@@ -9,6 +9,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import '../utils/api/performance_api.dart';
 import 'session_webview.dart';
 import '../utils/connection_notice.dart';
+import '../utils/site_url.dart';
 import '../utils/widget/warning.dart';
 
 const _blue = BrandColors.ink;
@@ -290,8 +291,8 @@ class _MyPerformancePageState extends State<MyPerformancePage>
                 children: [
                   if (_canViewSales) _salesBody(),
                   if (_attendanceOpened)
-                    const SessionWebView(
-                      url: 'https://erp.homegeniegroup.in/GOAD',
+                    SessionWebView(
+                      url: sitePageUrl('/GOAD'),
                       title: 'Attendance',
                       embedded: true,
                       blockSystemBack: false,

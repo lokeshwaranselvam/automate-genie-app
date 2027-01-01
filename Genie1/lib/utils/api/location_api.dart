@@ -470,6 +470,29 @@ class LocationHelper {
     return _coordinatesFromMapUrl(uri);
   }
 
+  /// Accepts "lat,lng", a full Google Maps link, or a shortened one.
+  static Future<LatLng?> coordinatesFromSavedLocation(String value) async {
+    final raw = value.trim();
+    final pair = RegExp(
+      r'^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$',
+    ).firstMatch(raw);
+    if (pair != null) {
+      final latitude = double.tryParse(pair.group(1)!);
+      final longitude = double.tryParse(pair.group(2)!);
+      return _validCoordinates(latitude, longitude)
+          ? LatLng(latitude!, longitude!)
+          : null;
+    }
+    final direct = tryCoordinatesFromMapLink(raw);
+    if (direct != null) return direct;
+    final host =
+        Uri.tryParse(raw.contains('://') ? raw : 'https://$raw')?.host ?? '';
+    final isGoogle = RegExp(
+      r'(^|\.)(goo\.gl|google\.com|google\.co\.in)$',
+    ).hasMatch(host);
+    return isGoogle ? getCoordinatesFromMapLink(raw) : null;
+  }
+
   static LatLng? _coordinatesFromMapUrl(Uri uri) {
     final queryValues = <String>[
       uri.queryParameters['q'] ?? '',

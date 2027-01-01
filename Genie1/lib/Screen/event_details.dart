@@ -1024,6 +1024,17 @@ class _EventDetailsState extends State<EventDetails> {
 
   Future<void> _loadOpportunityLocations() async {
     final referenceDocname = _getParticipantReferenceDocname();
+    final dealLink =
+        referenceDocname.isEmpty ? eventDealMapLink(eventData) : '';
+    if (dealLink.isNotEmpty) {
+      final event = eventData['event'];
+      final row = await eventDealLocationRow(
+        event is Map ? event : const {},
+        dealLink,
+      );
+      if (mounted) _setEventLocations([row], 1);
+      return;
+    }
     final rows =
         referenceDocname.isEmpty
             ? <Map<String, dynamic>>[]
@@ -1041,13 +1052,17 @@ class _EventDetailsState extends State<EventDetails> {
       event is Map ? event : const {},
       rows,
     );
+    _setEventLocations(selected, rows.length);
+  }
+
+  void _setEventLocations(List<Map<String, dynamic>> selected, int rowCount) {
     setState(() {
       _savedOpportunityLocations = selected;
       final valid = _getAvailableLocationTypes();
       _mapLocationType = valid.isEmpty ? null : valid.single;
       debugPrint(
         '[EventDetails] location-v2: opportunityFound=${_getParticipantReferenceDocname().isNotEmpty}, '
-        'rows=${rows.length}, selected=${selected.length}, coordinates=${valid.length}',
+        'rows=$rowCount, selected=${selected.length}, coordinates=${valid.length}',
       );
     });
   }

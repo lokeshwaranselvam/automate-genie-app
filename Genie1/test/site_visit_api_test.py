@@ -45,19 +45,21 @@ class SiteVisitApiTest(unittest.TestCase):
         self.location = Row(name="LOC-1", location="https://maps.example.test/1",
                             latitude=13, longitude=80, location_type="Site")
         self.opportunity = Document(name="OPP-1", owner=self.user,
-                                    title="Lokesh", party_name="LEAD-1",
-                                    opportunity_from="Lead", locations=[self.location],
-                                    custom_product_enquired="D'sign Doors")
+                                    lead_name="Lokesh", organization="Lokesh Org",
+                                    lead="LEAD-1", locations=[self.location],
+                                    custom_brand="D'SIGN DOORS")
         self.product_field = field("custom_product_enquired", "Select",
                                    "\nD'sign Doors\nWindows\nD'sign Doors\n")
         self.opportunity_rows = [self.opportunity]
         self.lead_rows = [Row(name="LEAD-1", mobile_no="+91 9876543210")]
         self.metas = {
-            "Opportunity": meta("Opportunity", [
-                field("title"), field("party_name"), field("opportunity_from"),
-                self.product_field, field("locations", "Table", "Customer Location"),
-            ], "title"),
-            "Lead": meta("Lead", [field("mobile_no")]),
+            # Opportunity still supplies the product options only.
+            "Opportunity": meta("Opportunity", [self.product_field]),
+            "CRM Deal": meta("CRM Deal", [
+                field("lead_name"), field("organization"), field("lead"),
+                field("custom_brand"), field("locations", "Table", "Customer Location"),
+            ], "organization"),
+            "CRM Lead": meta("CRM Lead", [field("mobile_no")]),
             "Customer Location": meta("Customer Location", [
                 field("location"), field("latitude"), field("longitude"),
                 field("location_type", "Select", "Site\nHome\nOthers"),
@@ -105,9 +107,9 @@ class SiteVisitApiTest(unittest.TestCase):
                            product_enquired="D'sign Doors")
 
     def get_all(self, doctype, **kwargs):
-        if doctype in ["Opportunity", "Lead"]:
+        if doctype in ["CRM Deal", "CRM Lead"]:
             self.assertNotIn("owner", kwargs.get("filters") or {})
-            rows = self.opportunity_rows if doctype == "Opportunity" else self.lead_rows
+            rows = self.opportunity_rows if doctype == "CRM Deal" else self.lead_rows
             for key, value in (kwargs.get("filters") or {}).items():
                 if isinstance(value, list):
                     self.assertEqual(value[0], "in")
@@ -140,7 +142,7 @@ class SiteVisitApiTest(unittest.TestCase):
         self.fail("Unexpected product source: " + doctype)
 
     def get_list(self, doctype, **kwargs):
-        if doctype == "Opportunity":
+        if doctype == "CRM Deal":
             self.assertEqual(kwargs["limit_page_length"], 50)
             return self.get_all(doctype, **kwargs)
         self.assertIn(doctype, ["Measurement", "Installation Note"])
@@ -159,7 +161,7 @@ class SiteVisitApiTest(unittest.TestCase):
     def get_doc(self, value, *args):
         if isinstance(value, str) and value in self.reference_rows:
             return next(row for row in self.reference_rows[value] if row.name == args[0])
-        if value == "Opportunity":
+        if value == "CRM Deal":
             return self.opportunity
         doc = Document(value)
         self.created.append(doc)
@@ -208,7 +210,7 @@ class SiteVisitApiTest(unittest.TestCase):
         self.frappe.get_doc.assert_not_called()
 
     def test_tracking_eligibility_comes_from_session_roles_and_not_request_user(self):
-        for roles, expected in [(['Sales User'], True), (['Designer'], True), (['Sales Manager'], False),
+        for roles, expected in [(['Sales User'], True), (['Designers'], True), (['Designer'], False), (['Sales Manager'], False),
                                 (['Employee'], False), ([], False)]:
             self.configure_category_policy(roles, 'Other Company')
             self.assertIs(self.run_api(action='can_create', user='spoof@example.test')['can_track'], expected)
@@ -266,13 +268,13 @@ class SiteVisitApiTest(unittest.TestCase):
         self.location.location_type = ""
         result = self.run_api()
         self.assertEqual(result["location_type"], "")
-        self.assertEqual(self.event.custom_validate, self.location.location)
+        self.assertNotIn("custom_validate", self.event)
 
     def test_selected_home_type_is_saved_without_optional_custom_type_field(self):
         self.location.location_type = "Home"
         result = self.run_api()
         self.assertEqual(self.event.location, "Home")
-        self.assertEqual(self.event.custom_validate, self.location.location)
+        self.assertNotIn("custom_validate", self.event)
         self.assertEqual(result["location_type"], "Home")
         self.assertEqual(result["location_row"], "LOC-1")
 
@@ -318,7 +320,7 @@ class SiteVisitApiTest(unittest.TestCase):
         self.assertEqual(self.event.location, "Site")
         self.assertEqual(self.event.custom_location_type, "Site")
         self.assertEqual(self.event.custom_location, self.location.location)
-        self.assertEqual(self.event.custom_validate, self.location.location)
+        self.assertNotIn("custom_validate", self.event)
 
     def test_missing_type_storage_is_rejected_instead_of_silently_losing_selection(self):
         self.metas["Event"].fields[:] = [f for f in self.metas["Event"].fields if f.fieldname != "location"]
@@ -332,26 +334,26 @@ class SiteVisitApiTest(unittest.TestCase):
         self.assertEqual(result["event_categories"], ["Installation", "Measurement", "Site Visit", "Client Visit", "Meeting", "Call"])
         opportunity_query = self.frappe.get_all.call_args_list[0]
         self.assertEqual(set(opportunity_query.kwargs["fields"]),
-                         {"name", "owner", "title", "party_name", "custom_product_enquired"})
-        self.assertFalse(any(call.args[0] == "Lead"
+                         {"name", "owner", "lead_name", "organization", "custom_brand"})
+        self.assertFalse(any(call.args[0] == "CRM Lead"
                              for call in self.frappe.get_all.call_args_list))
         for row in (result["opportunities"][0],
                     self.run_api(action="search_by_mobile", mobile="98765")["opportunities"][0]):
             self.assertEqual((row["title"], row["party_name"], row["name"]),
-                             ("Lokesh", "LEAD-1", "OPP-1"))
+                             ("Lokesh", "Lokesh Org", "OPP-1"))
             self.assertEqual(row["product_enquired"], "D'sign Doors")
             self.assertEqual(row["assigned_to"], self.user)
             self.assertEqual(set(row), {"name", "title", "party_name", "contact_mobile", "phone", "product_enquired", "assigned_to"})
 
     def test_opportunity_owner_and_product_are_returned_together_for_selection(self):
-        self.metas["Opportunity"].fields.append(field("opportunity_owner", "Link", "User"))
-        self.opportunity.opportunity_owner = "installer@example.test"
+        self.metas["CRM Deal"].fields.append(field("deal_owner", "Link", "User"))
+        self.opportunity.deal_owner = "installer@example.test"
         for action in ["get", "search_by_mobile"]:
             result = self.run_api(action=action, mobile="98765")
             row = result["opportunities"][0]
             self.assertEqual(row["assigned_to"], "installer@example.test")
             self.assertEqual(row["product_enquired"], "D'sign Doors")
-        self.opportunity.opportunity_owner = ""
+        self.opportunity.deal_owner = ""
         self.assertEqual(self.run_api(action="get")["opportunities"][0]["assigned_to"], self.user)
 
     def test_link_product_field_returns_all_options(self):
@@ -365,17 +367,53 @@ class SiteVisitApiTest(unittest.TestCase):
         self.assertEqual(self.event.ends_on, datetime.fromisoformat(self.params["ends_on"]))
         self.assertEqual(self.event.custom_product_enquired, "D'sign Doors")
         self.assertEqual(self.event.event_participants[0].reference_docname, "OPP-1")
-        self.assertEqual(self.event.custom_validate, self.location.location)
+        self.assertNotIn("custom_validate", self.event)
         self.assertEqual([doc.doctype for doc in self.created], ["Comment", "ToDo"])
+
+    def test_deal_event_never_fills_otp_field_without_the_deal_location_field(self):
+        self.run_api()
+        self.assertNotIn("custom_validate", self.event)
+        self.assertNotIn("custom_deal_location", self.event)
+        self.assertEqual(self.event.location, "Site")
+
+    def test_deal_event_matches_crm_events_and_stays_unverified_for_otp(self):
+        self.metas["Event"].fields.extend([
+            field("custom_deal_location"), field("reference_doctype"), field("reference_docname"),
+        ])
+        result = self.run_api()
+        self.assertEqual(self.event.custom_deal_location, "LOC-1")
+        self.assertNotIn("custom_validate", self.event)
+        self.assertEqual((self.event.reference_doctype, self.event.reference_docname), ("CRM Deal", "OPP-1"))
+        self.assertEqual(self.event.event_participants[0].reference_doctype, "CRM Deal")
+        self.assertEqual(self.event.location, "Site")
+        self.assertEqual((result["reference_doctype"], result["reference_name"]), ("CRM Deal", "OPP-1"))
+
+    def test_measurement_still_saves_its_map_link_and_no_deal(self):
+        self.metas["Event"].fields.extend([
+            field("custom_deal_location"), field("reference_doctype"), field("reference_docname"),
+        ])
+        self.run_api(category="Measurement", opportunity="", location_row="", product_enquired="",
+                     reference_doctype="Measurement", reference_name="MEAS-1",
+                     map_link="https://maps.example.test", latitude="13", longitude="80", location_type="Site")
+        self.assertIn("13.0,80.0", self.event.custom_validate)
+        self.assertNotIn("custom_deal_location", self.event)
+        self.assertNotIn("reference_doctype", self.event)
+
+    def test_deal_without_a_person_uses_organization_then_id_as_title(self):
+        self.opportunity.lead_name = ""
+        row = self.run_api(action="get")["opportunities"][0]
+        self.assertEqual((row["title"], row["party_name"]), ("Lokesh Org", ""))
+        self.opportunity.organization = None
+        self.assertEqual(self.run_api(action="get")["opportunities"][0]["title"], "OPP-1")
 
     def test_changed_product_and_non_installation_category_are_saved(self):
         self.run_api(product_enquired="Windows", category="Client Visit")
         self.assertEqual(self.event.custom_product_enquired, "Windows")
-        self.assertEqual(self.opportunity.custom_product_enquired, "D'sign Doors")
+        self.assertEqual(self.opportunity.custom_brand, "D'SIGN DOORS")
         self.assertEqual(self.event.event_category, "Client Visit")
 
     def test_opportunity_without_product_returns_empty_selection(self):
-        self.opportunity.custom_product_enquired = ""
+        self.opportunity.custom_brand = ""
         result = self.run_api(action="get")
         self.assertEqual(result["opportunities"][0]["product_enquired"], "")
         self.assertEqual(result["product_enquired_options"], ["D'sign Doors", "Windows"])
@@ -431,7 +469,7 @@ class SiteVisitApiTest(unittest.TestCase):
                 self.assertNotIn("custom_brand", self.event)
         # Only the create-retry guard queries recent Events; no option lookups.
         self.assertEqual({call.args[0] for call in self.frappe.get_all.call_args_list}, {"Event"})
-        self.assertFalse(any(call.args[0] == "Opportunity" for call in self.frappe.get_doc.call_args_list))
+        self.assertFalse(any(call.args[0] == "CRM Deal" for call in self.frappe.get_doc.call_args_list))
 
     def test_reference_creation_rejects_wrong_missing_cancelled_or_unreadable_documents(self):
         params = dict(category="Measurement", opportunity="", location_row="", product_enquired="",
@@ -513,7 +551,7 @@ class SiteVisitApiTest(unittest.TestCase):
                 self.assertEqual(self.event.event_participants[-1].reference_doctype, "User")
                 self.assertEqual(self.created[-1].allocated_to, self.user)
                 self.assertTrue(all(doc.doctype == "ToDo" for doc in self.created))
-                self.assertFalse(any(call.args[0] == "Opportunity" for call in self.frappe.get_doc.call_args_list))
+                self.assertFalse(any(call.args[0] == "CRM Deal" for call in self.frappe.get_doc.call_args_list))
 
     def test_location_exemption_cannot_bypass_opportunity_or_reference_routes(self):
         self.metas["Event"].get_field("event_category").options += "\nBank"
@@ -530,7 +568,7 @@ class SiteVisitApiTest(unittest.TestCase):
 
     def test_maintenance_does_not_accept_an_opportunity_link(self):
         self.configure_category_policy(["SCM Manager"], "Other Company")
-        with self.assertRaisesRegex(ValueError, "does not use an Opportunity"):
+        with self.assertRaisesRegex(ValueError, "does not use a Deal"):
             self.run_api(category="Maintenance")
         self.frappe.new_doc.assert_not_called()
 
@@ -564,7 +602,7 @@ class SiteVisitApiTest(unittest.TestCase):
             doctype == "Has Role" and filters.get("role") != "Accounts User"
             and not isinstance(filters.get("role"), list)
         )
-        with self.assertRaisesRegex(ValueError, "existing opportunity"):
+        with self.assertRaisesRegex(ValueError, "existing Deal"):
             self.run_api()
         self.frappe.db.exists.side_effect = lambda doctype, filters: not (
             doctype == "Has Role" and (filters.get("role") == "Accounts User"
@@ -675,7 +713,7 @@ class SiteVisitApiTest(unittest.TestCase):
                     self.configure_category_policy(roles, company)
                     self.frappe.db.get_value.reset_mock()
                     result = self.run_api(action="get")
-                    expected = {"Measurement", "Collection", "Site Visit"}
+                    expected = {"Measurement", "Collection", "Site Visit", "Head Office CH"}
                     if company in ["Bioman Sewage Solutions Private Limited",
                                    "Homegenie Building Products Private Limited"]:
                         expected.update(["Installation", "Complaint Visit"])
@@ -699,7 +737,7 @@ class SiteVisitApiTest(unittest.TestCase):
                     else Row(name=self.user, full_name="Sales")
                 )
                 result = self.run_api(action="get")
-                expected = {"Measurement", "Site Visit", "Collection", "Installation", "Complaint Visit"}
+                expected = {"Measurement", "Site Visit", "Collection", "Installation", "Complaint Visit", "Head Office CH"}
                 if "Accounts User" in roles:
                     expected.update(["Bank", "Other"])
                 if "Delivery Manager" in roles:
@@ -714,7 +752,7 @@ class SiteVisitApiTest(unittest.TestCase):
             else Row(name=self.user, full_name="Sales")
         )
         self.assertEqual(set(self.run_api(action="get")["event_categories"]),
-                         {"Measurement", "Site Visit", "Collection"})
+                         {"Measurement", "Site Visit", "Collection", "Head Office CH"})
 
     def test_missing_active_company_keeps_the_previous_company_fallback(self):
         self.configure_category_policy(["Sales Manager"], "Homegenie Building Products Private Limited")
@@ -723,7 +761,7 @@ class SiteVisitApiTest(unittest.TestCase):
             if doctype == "Employee" else Row(name=self.user, full_name="Sales")
         )
         self.assertEqual(set(self.run_api(action="get")["event_categories"]),
-                         {"Measurement", "Site Visit", "Collection", "Installation", "Complaint Visit"})
+                         {"Measurement", "Site Visit", "Collection", "Installation", "Complaint Visit", "Head Office CH"})
 
     def test_accounts_categories_without_other_creation_roles_keep_existing_policy(self):
         for roles in [["Accounts User"],
@@ -838,9 +876,9 @@ class SiteVisitApiTest(unittest.TestCase):
                             if company in ["Bioman Sewage Solutions Private Limited",
                                            "Homegenie Building Products Private Limited"]:
                                 expected.update(["Measurement", "Collection", "Site Visit",
-                                                 "Installation", "Complaint Visit"])
+                                                 "Installation", "Complaint Visit", "Head Office CH"])
                             elif company in ["Doortisan Creations Private Limited", "Timbe Windows Private Limited"]:
-                                expected.update(["Measurement", "Collection", "Site Visit"])
+                                expected.update(["Measurement", "Collection", "Site Visit", "Head Office CH"])
                             else:
                                 expected.update(configured)
                         if "Accounts User" in roles:
@@ -861,7 +899,7 @@ class SiteVisitApiTest(unittest.TestCase):
             for category in categories:
                 with self.subTest(roles=roles, category=category):
                     params = {"category": category}
-                    if category in ["Bank", "Collection", "Other", "Maintenance"]:
+                    if category in ["Bank", "Collection", "Other", "Maintenance", "Head Office CH"]:
                         params.update(opportunity="", location_row="", product_enquired="")
                     elif category in ["Measurement", "Installation"]:
                         doctype, name = (("Measurement", "MEAS-1") if category == "Measurement"
@@ -1005,7 +1043,7 @@ class SiteVisitApiTest(unittest.TestCase):
         result = self.run_api(category="Rework")
         self.assertEqual(result["event"], "EVENT-TEST")
         self.assertEqual(self.event.event_category, "Rework")
-        with self.assertRaisesRegex(ValueError, "Opportunity and location are required"):
+        with self.assertRaisesRegex(ValueError, "Deal and location are required"):
             self.run_api(category="Rework", opportunity="", location_row="")
 
     def test_dd_production_cannot_create_other_categories_or_access_unknown_actions(self):
@@ -1041,7 +1079,7 @@ class SiteVisitApiTest(unittest.TestCase):
                     result = self.run_api(action="get", roles=["Sales Manager"])
                     self.assertEqual(result["event_categories"], ["Head Office CH"])
                     self.assertEqual(result["opportunities"], [])
-                    self.assertFalse(any(c.args[0] == "Opportunity" for c in self.frappe.get_all.call_args_list))
+                    self.assertFalse(any(c.args[0] == "CRM Deal" for c in self.frappe.get_all.call_args_list))
                     self.assertEqual(result["event_category_rules"]["Head Office CH"], {
                         "reference_mode": "none", "reference_doctype": "",
                         "required_fields": ["category", "summary", "starts_on", "ends_on", "assigned_to"],
@@ -1067,7 +1105,7 @@ class SiteVisitApiTest(unittest.TestCase):
             for action in ["get_references", "search_by_mobile", "search_opportunities", "save_location"]:
                 with self.subTest(roles=roles, action=action), self.assertRaisesRegex(ValueError, "only allow direct Head Office CH"):
                     self.run_api(action=action)
-            with self.assertRaisesRegex(ValueError, "does not use an Opportunity"):
+            with self.assertRaisesRegex(ValueError, "does not use a Deal"):
                 self.run_api(category="Head Office CH")
         self.frappe.new_doc.assert_not_called()
 
@@ -1095,10 +1133,10 @@ class SiteVisitApiTest(unittest.TestCase):
             self.assertEqual(result["opportunities"][0]["name"], "OPP-1")
             self.assertEqual(result["opportunities"][0]["assigned_to"], "other@example.test")
         opportunity_queries = [call for call in self.frappe.get_all.call_args_list
-                               if call.args[0] == "Opportunity"]
+                               if call.args[0] == "CRM Deal"]
         self.assertEqual(opportunity_queries[-1].kwargs["limit_page_length"], 0)
         self.assertEqual(self.run_api()["event"], "EVENT-TEST")
-        self.frappe.db.exists.assert_called_with("Opportunity", "OPP-1")
+        self.frappe.db.exists.assert_called_with("CRM Deal", "OPP-1")
 
     def test_saving_other_creators_location_keeps_normal_document_permissions(self):
         self.opportunity.owner = "other@example.test"
@@ -1108,12 +1146,11 @@ class SiteVisitApiTest(unittest.TestCase):
                               location_type="Site", latitude="13", longitude="80")
         self.assertEqual(result["opportunity"], "OPP-1")
         self.opportunity.save.assert_called_once_with()
-        self.frappe.db.exists.assert_called_with("Opportunity", "OPP-1")
+        self.frappe.db.exists.assert_called_with("CRM Deal", "OPP-1")
 
     def test_opportunity_text_search_matches_id_title_and_customer_party(self):
         self.opportunity_rows.append(Row(
-            name="CRM-OPP-2", title="Customer Project", party_name="CUST-2",
-            opportunity_from="Customer", owner=self.user,
+            name="CRM-OPP-2", lead_name="Customer Project", organization="CUST-2", owner=self.user,
         ))
         for query, expected in [("OPP-1", "OPP-1"), ("Lokesh", "OPP-1"),
                                 ("Customer Project", "CRM-OPP-2")]:
@@ -1136,7 +1173,7 @@ class SiteVisitApiTest(unittest.TestCase):
 
     def test_opportunity_text_search_validates_input_before_querying(self):
         for query in ["", " ", "a", "x" * 141, ["OPP-1"]]:
-            with self.subTest(query=query), self.assertRaisesRegex(ValueError, "Opportunity ID or name"):
+            with self.subTest(query=query), self.assertRaisesRegex(ValueError, "Deal ID or name"):
                 self.run_api(action="search_opportunities", query=query)
         self.frappe.get_list.assert_not_called()
 
@@ -1147,34 +1184,33 @@ class SiteVisitApiTest(unittest.TestCase):
         self.frappe.get_all.assert_not_called()
 
     def test_phone_search_prefilters_and_keeps_formatted_partial_and_lead_matches(self):
-        self.metas["Opportunity"].fields.append(field("contact_mobile"))
-        self.opportunity.contact_mobile = "(987) 65-43210"
+        self.metas["CRM Deal"].fields.append(field("mobile_no"))
+        self.opportunity.mobile_no = "(987) 65-43210"
         # This is a database LIKE candidate, but is not a consecutive digit
         # match and must not be offered by the form.
-        self.opportunity_rows.append(Row(name="FALSE-MATCH", contact_mobile="9182736450"))
+        self.opportunity_rows.append(Row(name="FALSE-MATCH", mobile_no="9182736450"))
         result = self.run_api(action="search_by_mobile", mobile="98765")
         self.assertEqual([row["name"] for row in result["opportunities"]], ["OPP-1"])
         calls = self.frappe.get_all.call_args_list
         candidates = [call for call in calls if call.kwargs.get("or_filters")]
-        self.assertEqual({call.args[0] for call in candidates}, {"Opportunity", "Lead"})
+        self.assertEqual({call.args[0] for call in candidates}, {"CRM Deal", "CRM Lead"})
         for call in candidates:
             self.assertTrue(all(value[2] == "%9%8%7%6%5%" for value in call.kwargs["or_filters"]))
-        details = [call for call in calls if "custom_product_enquired" in call.kwargs.get("fields", [])]
+        details = [call for call in calls if "custom_brand" in call.kwargs.get("fields", [])]
         self.assertEqual(len(details), 1)
         self.assertEqual(details[0].kwargs["filters"], {"name": ["in", ["OPP-1"]]})
-        self.assertIn("contact_mobile", details[0].kwargs["fields"])
+        self.assertIn("mobile_no", details[0].kwargs["fields"])
 
     def test_opportunity_id_search_does_not_match_linked_lead_id(self):
         self.assertEqual(self.run_api(action="search_opportunities", query="LEAD-1")["opportunities"], [])
         self.assertEqual(self.run_api(action="search_opportunities", query="OPP-1")["opportunities"][0]["name"], "OPP-1")
 
     def test_opportunity_phone_fields_find_customer_opportunities_without_a_lead(self):
-        self.metas["Opportunity"].fields.extend([field("contact_mobile"), field("phone")])
+        self.metas["CRM Deal"].fields.extend([field("mobile_no"), field("phone")])
         self.lead_rows = []
         self.opportunity.name = "CRM-OPP-2026-28718"
-        self.opportunity.opportunity_from = "Customer"
-        self.opportunity.party_name = "CUST-1"
-        self.opportunity.contact_mobile = "+91 98738 23617"
+        self.opportunity.lead = ""
+        self.opportunity.mobile_no = "+91 98738 23617"
         self.opportunity.phone = "044-12345678"
         for query in ["9873823617", "12345678"]:
             result = self.run_api(action="search_by_mobile", mobile=query)["opportunities"]
@@ -1185,7 +1221,7 @@ class SiteVisitApiTest(unittest.TestCase):
     def test_no_phone_matches_does_not_load_unfiltered_opportunities(self):
         result = self.run_api(action="search_by_mobile", mobile="8667733611")
         self.assertEqual(result["opportunities"], [])
-        self.assertFalse(any(call.args[0] == "Opportunity" for call in self.frappe.get_all.call_args_list))
+        self.assertFalse(any(call.args[0] == "CRM Deal" for call in self.frappe.get_all.call_args_list))
 
     def test_phone_search_finds_an_old_opportunity_outside_the_initial_500(self):
         self.opportunity_rows = [Row(name="UNRELATED-" + str(i), owner=self.user) for i in range(600)]

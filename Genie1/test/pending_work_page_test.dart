@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:homegenie/Screen/pending_work_page.dart';
 import 'package:homegenie/Screen/session_webview.dart';
@@ -7,7 +8,10 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    dotenv.testLoad(fileInput: 'SITE_URL=https://erp.example.test/');
+  });
 
   testWidgets(
     'My Tasks embeds the existing New Task web page without native task requests',
@@ -19,7 +23,7 @@ void main() {
           final webview = tester.widget<SessionWebView>(
             find.byType(SessionWebView),
           );
-          expect(webview.url, 'https://erp.homegeniegroup.in/TG');
+          expect(webview.url, 'https://erp.example.test/TG');
           expect(webview.embedded, isTrue);
           expect(find.text('My Tasks'), findsOneWidget);
           expect(find.byType(TextField), findsNothing);

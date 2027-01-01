@@ -373,7 +373,7 @@ void main() {
       [],
       () async {
         expect(find.text('Event Details'), findsOneWidget);
-        expect(field('Opportunity *'), findsNothing);
+        expect(field('Deal *'), findsNothing);
         expect(field('Customer map link *'), findsNothing);
       },
       categoryRules: {
@@ -402,7 +402,7 @@ void main() {
         await tester.tap(find.widgetWithText(ListTile, 'Maintenance'));
         await tester.pumpAndSettle();
         expect(find.text('Event Details'), findsOneWidget);
-        expect(field('Opportunity *'), findsNothing);
+        expect(field('Deal *'), findsNothing);
         expect(field('Customer map link *'), findsNothing);
       },
       selectInitialCategory: false,
@@ -432,7 +432,7 @@ void main() {
         await tester.tap(find.widgetWithText(ListTile, 'Other'));
         await tester.pumpAndSettle();
         expect(field('Measurement *'), findsOneWidget);
-        expect(field('Opportunity *'), findsNothing);
+        expect(field('Deal *'), findsNothing);
         expect(field('Customer map link *'), findsOneWidget);
       },
       selectInitialCategory: false,
@@ -500,7 +500,7 @@ void main() {
           {'name': 'OPP-2', 'title': 'Second'},
         ],
         () async {
-          await tester.enterText(field('Opportunity *'), '28718');
+          await tester.enterText(field('Deal *'), '28718');
           await tester.pump(const Duration(milliseconds: 450));
           await tester.pumpAndSettle();
           expect(find.text('Ankit'), findsOneWidget);
@@ -555,9 +555,9 @@ void main() {
         {'name': 'OPP-2', 'title': 'Second'},
       ],
       () async {
-        await tester.enterText(field('Opportunity *'), 'old');
+        await tester.enterText(field('Deal *'), 'old');
         await tester.pump(const Duration(milliseconds: 450));
-        await tester.enterText(field('Opportunity *'), 'new');
+        await tester.enterText(field('Deal *'), 'new');
         await tester.pump(const Duration(milliseconds: 450));
         await tester.pumpAndSettle();
         oldSearch.complete(
@@ -655,7 +655,7 @@ void main() {
             await tester.ensureVisible(find.widgetWithText(ListTile, category));
             await tester.tap(find.widgetWithText(ListTile, category));
             await tester.pumpAndSettle();
-            expect(field('Opportunity *'), findsNothing);
+            expect(field('Deal *'), findsNothing);
             expect(dropdown('Product enquired'), findsNothing);
             expect(field('$doctype *'), findsOneWidget);
             await tester.enterText(field('Mobile number'), '98765');
@@ -790,14 +790,14 @@ void main() {
         tester,
         [],
         () async {
-          expect(field('Opportunity *'), findsNothing);
+          expect(field('Deal *'), findsNothing);
           expect(field('Search location'), findsNothing);
           final tile = find.widgetWithText(ListTile, category);
           await tester.ensureVisible(tile);
           await tester.tap(tile);
           await tester.pumpAndSettle();
           expect(find.text('Event Details'), findsOneWidget);
-          expect(field('Opportunity *'), findsNothing);
+          expect(field('Deal *'), findsNothing);
           expect(dropdown('Product enquired'), findsNothing);
           expect(field('Search location'), findsNothing);
           expect(field('Customer map link *'), findsNothing);
@@ -1815,7 +1815,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
         await tester.pumpAndSettle();
         expect(
-          tester.widget<TextField>(field('Opportunity *')).controller!.text,
+          tester.widget<TextField>(field('Deal *')).controller!.text,
           'Phone match',
         );
         expect(selectedValue(tester, 'Product enquired'), 'Windows');
@@ -1854,7 +1854,7 @@ void main() {
       tester,
       initialOpportunities,
       () async {
-        await tester.tap(field('Opportunity *'));
+        await tester.tap(field('Deal *'));
         await tester.pumpAndSettle();
         expect(find.widgetWithText(ListTile, 'Lokesh'), findsOneWidget);
         await tester.enterText(field('Mobile number'), '8667733611');
@@ -1864,7 +1864,7 @@ void main() {
           find.text('Phone search timed out. Swipe down to try again.'),
           findsOneWidget,
         );
-        await tester.tap(field('Opportunity *'));
+        await tester.tap(field('Deal *'));
         await tester.pumpAndSettle();
         expect(find.widgetWithText(ListTile, 'Lokesh'), findsNothing);
         expect(selectedValue(tester, 'Product enquired'), isNull);
@@ -1884,7 +1884,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 600));
         await tester.pumpAndSettle();
         expect(
-          tester.widget<TextField>(field('Opportunity *')).controller!.text,
+          tester.widget<TextField>(field('Deal *')).controller!.text,
           'Phone match',
         );
         expect(selectedValue(tester, 'Product enquired'), 'Windows');
@@ -1912,7 +1912,7 @@ void main() {
         oldSearch.complete(searchResponse([initialOpportunities.first]));
         await tester.pump(const Duration(milliseconds: 100));
         expect(
-          tester.widget<TextField>(field('Opportunity *')).controller!.text,
+          tester.widget<TextField>(field('Deal *')).controller!.text,
           '',
         );
         expect(selectedValue(tester, 'Product enquired'), isNull);
@@ -1920,7 +1920,7 @@ void main() {
         newSearch.complete(searchResponse([phoneMatch]));
         await tester.pumpAndSettle();
         expect(
-          tester.widget<TextField>(field('Opportunity *')).controller!.text,
+          tester.widget<TextField>(field('Deal *')).controller!.text,
           'Phone match',
         );
         expect(selectedValue(tester, 'Product enquired'), 'Windows');
@@ -1955,7 +1955,7 @@ void main() {
         },
       ],
       () async {
-        await tester.enterText(field('Opportunity *'), 'Lokesh');
+        await tester.enterText(field('Deal *'), 'Lokesh');
         await tester.pumpAndSettle();
         expect(find.text('OPP-1'), findsOneWidget);
         await tester.tap(find.widgetWithText(ListTile, 'Lokesh'));
@@ -2001,8 +2001,8 @@ void main() {
         await tester.ensureVisible(find.text('Edit customer location'));
         await tester.tap(find.text('Edit customer location'));
         await tester.pumpAndSettle();
-        await tester.ensureVisible(field('Opportunity *'));
-        await tester.enterText(field('Opportunity *'), 'Nami');
+        await tester.ensureVisible(field('Deal *'));
+        await tester.enterText(field('Deal *'), 'Nami');
         await tester.pumpAndSettle();
         await tester.tap(find.widgetWithText(ListTile, 'Nami'));
         await tester.pumpAndSettle();

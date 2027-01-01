@@ -4,6 +4,7 @@ import 'sales_summary_notification.dart';
 import 'document_notification.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'lead_call_notification.dart';
+import 'link_notification.dart';
 import 'event_assignment_notification.dart';
 import 'package:event_assignment_alarm/event_assignment_alarm.dart';
 import 'dart:async';
@@ -100,6 +101,10 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
   if (message.data['type'] == 'DOCUMENT_NOTIFICATION') {
     await showDocumentNotification(message);
+    return;
+  }
+  if (message.data['type'] == 'LINK_NOTIFICATION') {
+    await showLinkNotification(message);
     return;
   }
   if (EventAssignmentNotification.fromData(message.data) != null) {
@@ -211,6 +216,10 @@ class FcmNotificationService {
     FirebaseMessaging.onMessage.listen((message) async {
       if (message.data['type'] == 'DOCUMENT_NOTIFICATION') {
         await showDocumentNotification(message, playAlarm: true);
+        return;
+      }
+      if (message.data['type'] == 'LINK_NOTIFICATION') {
+        await showLinkNotification(message);
         return;
       }
       if (EventAssignmentNotification.fromData(message.data) != null) {
@@ -333,6 +342,34 @@ Future<bool> showDocumentNotification(
       }
     },
   );
+}
+
+/// Message with a link button. Tapping the alert opens the inbox like every
+/// other push; the button there opens the supplied link.
+Future<bool> showLinkNotification(RemoteMessage message) async {
+  final notification = LinkNotification.fromData(message.data);
+  if (notification == null || !await _isForSignedInUser(message)) return false;
+  if (!dotenv.isInitialized) await dotenv.load(fileName: '.env');
+  await _initializeLocalNotifications();
+  await _localNotifications.show(
+    _documentReceipt(message).hashCode & 0x7fffffff,
+    notification.title,
+    notification.message,
+    NotificationDetails(
+      android: AndroidNotificationDetails(
+        _documentDefaultChannelId,
+        'Document Notifications with Sound',
+        importance: Importance.high,
+        priority: Priority.high,
+        visibility: NotificationVisibility.private,
+        styleInformation: BigTextStyleInformation(notification.message),
+        icon: 'ic_notification',
+      ),
+    ),
+    payload: jsonEncode(_notificationTapData(message)),
+  );
+  await NotificationInbox.capture(message);
+  return true;
 }
 
 Map<String, dynamic> _notificationTapData(RemoteMessage message) => {

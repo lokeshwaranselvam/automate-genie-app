@@ -35,6 +35,7 @@ import 'expense_claim_webview_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../utils/widget/action_bottom.dart';
+import '../utils/sign_out_error.dart';
 import '../utils/widget/warning.dart';
 import '../utils/widget/attendance_session_notice.dart';
 import '../utils/api/check_in_out.dart';
@@ -53,6 +54,7 @@ import '../utils/widget/glass_card.dart';
 import '../utils/widget/location_tracker.dart';
 import '../utils/navigation/home_navigation.dart';
 import '../utils/widget/home_back_button.dart';
+import '../utils/site_url.dart';
 
 class _ScheduleMilestone {
   final DateTime? time;
@@ -1184,8 +1186,8 @@ class _HomescreenState extends State<Homescreen> with WidgetsBindingObserver {
   Future<void> _openNewTask() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute<void>(
-        builder: (_) => const SessionWebView(
-          url: 'https://erp.homegeniegroup.in/TG',
+        builder: (_) => SessionWebView(
+          url: sitePageUrl('/TG'),
           title: 'New Task',
         ),
       ),
@@ -1222,9 +1224,9 @@ class _HomescreenState extends State<Homescreen> with WidgetsBindingObserver {
               title: const Text('Genieone Canteen'),
               trailing: const Icon(Icons.open_in_new, size: 18),
               onTap:
-                  () => _openSessionWebLink(const {
+                  () => _openSessionWebLink({
                     'title': 'Genieone Canteen',
-                    'url': 'https://erp.homegeniegroup.in/Genieone-Canteen',
+                    'url': sitePageUrl('/Genieone-Canteen'),
                   }),
             ),
           ),
@@ -1334,12 +1336,12 @@ class _HomescreenState extends State<Homescreen> with WidgetsBindingObserver {
                   } else {
                     try {
                       await SessionAuthApi.logout();
-                    } catch (_) {
+                    } catch (error) {
                       if (mounted) {
                         Warning.show(
                           this.context,
-                          'Could not sign out on ERP. Check your connection and retry before using another phone.',
-                          'Sign-out failed',
+                          signOutErrorMessage(error),
+                          'Error',
                         );
                       }
                       return;
@@ -2133,9 +2135,9 @@ class _HomescreenState extends State<Homescreen> with WidgetsBindingObserver {
                       trailing: const Icon(Icons.open_in_new, size: 18),
                       onTap: () {
                         Navigator.pop(context);
-                        _openSessionWebLink(const {
+                        _openSessionWebLink({
                           'title': 'Genieone Canteen',
-                          'url': 'https://erp.homegeniegroup.in/Genieone-Canteen',
+                          'url': sitePageUrl('/Genieone-Canteen'),
                         });
                       },
                     ),

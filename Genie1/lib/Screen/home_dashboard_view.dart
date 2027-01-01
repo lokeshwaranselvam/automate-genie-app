@@ -118,7 +118,7 @@ class HomeDashboardView extends StatelessWidget {
                     _metric(
                       Icons.handshake_rounded,
                       leadCount,
-                      'My Opportunities',
+                      'My Deals',
                       const Color(0xFFAC7309),
                       const Color(0xFFFFF6E5),
                       onLeads,
@@ -1034,7 +1034,7 @@ class HomeNavigationBar extends StatelessWidget {
                                 'Home',
                                 'Tasks',
                                 'Visits',
-                                'Opportunities',
+                                'Deals',
                                 'More',
                               ][index],
                               style: TextStyle(

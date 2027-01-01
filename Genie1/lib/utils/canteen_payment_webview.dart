@@ -1,7 +1,9 @@
+import 'site_url.dart';
+
 /// Payment support is restricted to the existing Canteen entry point.
 bool isCanteenPaymentPage(Uri uri) =>
     uri.scheme == 'https' &&
-    uri.host == 'erp.homegeniegroup.in' &&
+    uri.host == configuredSite()?.host &&
     (uri.path == '/Genieone-Canteen' || uri.path == '/Genieone-Canteen/');
 
 /// Convert browser intent URLs to payment app URLs. Never execute arbitrary

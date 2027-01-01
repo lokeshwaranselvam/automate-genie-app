@@ -65,7 +65,8 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          expect(find.text('Opportunities'), findsNWidgets(2));
+          expect(find.text('Opportunities'), findsOneWidget);
+          expect(find.text('Deals'), findsOneWidget);
           expect(find.text('My Leads'), findsNothing);
           expect(find.byType(TabBar), findsNothing);
           expect(find.text('New Lead'), findsOneWidget);

@@ -12,7 +12,7 @@ WATI_OTP_PARAMETER_NAME = "1"
 # =================================================
 
 WHATSAPP_TEST_MODE = False
-# True = New routing only for test Opportunities;
+# True = New routing only for test Opportunities; 
 # False = Enable product-based WhatsApp OTP routing for all eligible Opportunities.
 
 WHATSAPP_TEST_OPPORTUNITIES = [
@@ -115,16 +115,16 @@ elif action == "send_checkout_otp":
                 error_stage = "Claim queued delivery attempt"
                 ticket.content = "Attempt started; do not automatically resend."
                 ticket.save(ignore_permissions=True)
-
-
+                
+                
                 # =================================================
                 # FIND LINKED OPPORTUNITY
                 # =================================================
-
+                
                 error_stage = "Find linked Opportunity"
-
+                
                 opportunity_id = ""
-
+                
                 for participant in doc.get("event_participants") or []:
                     if (
                         participant.get("reference_doctype") == "Opportunity"
@@ -132,85 +132,85 @@ elif action == "send_checkout_otp":
                     ):
                         opportunity_id = participant.get("reference_docname")
                         break
-
+                
                 if not opportunity_id:
                     frappe.throw("Linked Opportunity is required.")
-
+                
                 # Get customer and product from Opportunity
                 error_stage = "Read Opportunity data"
-
+                
                 customer = frappe.db.get_value(
                     "Opportunity",
                     opportunity_id,
                     ["title", "contact_mobile", "custom_product_enquired"],
                     as_dict=True
                 )
-
+                
                 if not customer:
                     frappe.throw("Linked Opportunity not found.")
-
+                
                 # =================================================
                 # DEFAULT LIVE CONFIGURATION
                 # =================================================
-
+                
                 provider = "wati"
                 webhook_name = WATI_WEBHOOK_NAME
                 template_name = WATI_TEMPLATE_NAME
-
+                
                 # Only one Opportunity uses new routing in test mode
                 use_new_routing = (
                     not WHATSAPP_TEST_MODE
                     or opportunity_id in WHATSAPP_TEST_OPPORTUNITIES
                 )
-
+                
                 # =================================================
                 # NEW PRODUCT ROUTING
                 # =================================================
-
+                
                 if use_new_routing:
-
+                
                     product_enquired = str(
                         customer.get("custom_product_enquired") or ""
                     ).strip()
-
+                
                     selected_config = WHATSAPP_PRODUCT_CONFIG.get(
                         product_enquired
                     )
-
+                
                     if not selected_config:
                         frappe.throw(
                             "WhatsApp configuration missing for product: "
                             + (product_enquired or "[empty]")
                         )
-
+                
                     provider = selected_config["provider"]
                     webhook_name = selected_config["webhook"]
                     template_name = selected_config["template"]
-
+                
                 # =================================================
                 # READ WEBHOOK CONFIGURATION
                 # =================================================
-
+                
                 error_stage = "Read Webhook " + webhook_name
-
+                
                 selected_webhook = frappe.get_doc(
                     "Webhook",
                     webhook_name
                 )
-
+                
                 api_url = str(
                     selected_webhook.get("request_url") or ""
                 ).strip()
-
+                
                 # Strict endpoint validation
                 allowed_urls = {
                     "BioSTP": "https://live-mt-server.wati.io/423524/api/v1/sendTemplateMessages",
                     "Rocotile": "https://live-mt-server.wati.io/300746/api/v1/sendTemplateMessages",
                     "BioSepticTank": "https://api.interakt.ai/v1/public/message/"
                 }
-
+                
                 expected_url = allowed_urls.get(webhook_name)
-
+                
                 if (
                     not expected_url
                     or api_url.rstrip("/") != expected_url.rstrip("/")
@@ -219,71 +219,71 @@ elif action == "send_checkout_otp":
                         "Invalid API endpoint configured for Webhook: "
                         + webhook_name
                     )
-
+                
                 # =================================================
                 # READ AUTHORIZATION HEADER
                 # =================================================
-
+                
                 error_stage = "Read WhatsApp Authorization"
-
+                
                 wati_authorization = ""
-
+                
                 for header in selected_webhook.get("webhook_headers") or []:
-
+                
                     if str(header.get("key") or "").strip().lower() == "authorization":
-
+                
                         if wati_authorization:
                             frappe.throw(
                                 "Multiple Authorization headers found."
                             )
-
+                
                         wati_authorization = str(
                             header.get("value") or ""
                         ).strip()
-
+                
                 # Validate credentials based on provider
                 if provider == "wati":
-
+                
                     if not wati_authorization.lower().startswith("bearer "):
                         frappe.throw(
                             "WATI Authorization must start with Bearer."
                         )
-
+                
                     wati_token = wati_authorization[7:].strip()
-
+                
                     if (
                         not wati_token
                         or wati_token.lower().startswith("bearer ")
                     ):
                         frappe.throw("Invalid WATI token.")
-
+                
                 elif provider == "interakt":
-
+                
                     if not wati_authorization.lower().startswith("basic "):
                         frappe.throw(
                             "Interakt Authorization must start with Basic."
                         )
-
+                
                     wati_token = wati_authorization[6:].strip()
-
+                
                     if not wati_token:
                         frappe.throw("Invalid Interakt API key.")
-
+                
                 else:
                     frappe.throw("Unsupported WhatsApp provider.")
-
+                
                 if (
                     "\r" in wati_authorization
                     or "\n" in wati_authorization
                 ):
                     frappe.throw("Invalid Authorization header.")
-
+                
                 # =================================================
                 # VALIDATE TEMPLATE
                 # =================================================
-
+                
                 error_stage = "Validate WhatsApp template"
-
+                
                 if (
                     not template_name.strip()
                     or not WATI_OTP_PARAMETER_NAME.strip()
@@ -292,8 +292,8 @@ elif action == "send_checkout_otp":
                     frappe.throw(
                         "Invalid WhatsApp template configuration."
                     )
-
-
+                
+                
                 error_stage = "Prepare customer OTP through event_visit_report"
                 generated = frappe.call("event_visit_report", action="ensure_otp", event_id=doc.name)["otp_generation"]
                 if generated.get("event_id") != doc.name or not generated.get("otp_ready"):
@@ -312,16 +312,16 @@ elif action == "send_checkout_otp":
                 # customer = frappe.db.get_value("Opportunity", opportunity_id, ["title", "contact_mobile"], as_dict=True) if opportunity_id else None
                 # if not customer:
                 #     frappe.throw("A linked Opportunity with a customer mobile is required.")
-
+                
                 error_stage = "Validate Opportunity customer mobile"
 
                 if not customer.get("contact_mobile"):
                     frappe.throw(
                         "Customer mobile missing in linked Opportunity."
                     )
-
-
-
+                
+                
+                
                 error_stage = "Normalize customer mobile"
                 customer_mobile = str(customer.get("contact_mobile") or "")
                 digits = ""
@@ -334,40 +334,40 @@ elif action == "send_checkout_otp":
                     digits = "91" + digits
                 if len(digits) != 12 or not digits.startswith("91"):
                     frappe.throw("Customer mobile must be a valid Indian phone number.")
-
-
+                
+                
                 # =================================================
                 # BUILD WHATSAPP PAYLOAD
                 # =================================================
-
+                
                 error_stage = "Build WhatsApp template payload"
-
+                
                 if provider == "wati":
-
+                
                     wati_parameters = [
                         {
                             "name": WATI_OTP_PARAMETER_NAME,
                             "value": otp
                         }
                     ]
-
+                
                     for parameter_name in WATI_EXTRA_PARAMETER_SOURCES:
-
+                
                         source_name = WATI_EXTRA_PARAMETER_SOURCES[parameter_name]
-
+                
                         if source_name == "customer_name":
                             parameter_value = str(
                                 customer.get("title") or "Customer"
                             )
-
+                
                         elif source_name == "event_id":
                             parameter_value = doc.name
-
+                
                         else:
                             frappe.throw(
                                 "Unsupported WATI parameter source."
                             )
-
+                
                         if (
                             not parameter_name
                             or parameter_name == WATI_OTP_PARAMETER_NAME
@@ -375,12 +375,12 @@ elif action == "send_checkout_otp":
                             frappe.throw(
                                 "WATI parameter names must be unique."
                             )
-
+                
                         wati_parameters.append({
                             "name": parameter_name,
                             "value": parameter_value
                         })
-
+                
                     whatsapp_payload = {
                         "template_name": template_name,
                         "broadcast_name": "event_otp_" + doc.name,
@@ -391,13 +391,13 @@ elif action == "send_checkout_otp":
                             }
                         ]
                     }
-
+                
                     if WATI_CHANNEL_NUMBER.strip():
                         whatsapp_payload["channel_number"] = (
                             WATI_CHANNEL_NUMBER.strip()
                         )
-
-
+                
+                    
                 elif provider == "interakt":
 
                     whatsapp_payload = {
@@ -413,10 +413,10 @@ elif action == "send_checkout_otp":
                                 "0": [otp]
                             }
                         }
-                    }
-
-
-
+                    }    
+                
+                
+                
                 # Persist one-shot attempt before provider API request.
                 frappe.get_doc({
                     "doctype": "Comment",
@@ -432,18 +432,18 @@ elif action == "send_checkout_otp":
                         + ". Check provider history before any manual resend."
                     )
                 }).insert(ignore_permissions=True)
-
+                
                 frappe.db.commit()
-
-
-
-
+                
+                
+                
+                
                 # =================================================
                 # SEND WHATSAPP MESSAGE
                 # =================================================
-
+                
                 error_stage = "Send WhatsApp OTP through " + provider
-
+                
                 result = frappe.make_post_request(
                     api_url,
                     headers={
@@ -453,17 +453,17 @@ elif action == "send_checkout_otp":
                     },
                     json=whatsapp_payload
                 )
-
+                
                 # =================================================
                 # CHECK PROVIDER ACCEPTANCE
                 # =================================================
-
+                
                 error_stage = "Check WhatsApp provider response"
-
+                
                 accepted = False
-
+                
                 if provider == "interakt":
-
+                
                     # Interakt success response should contain
                     # result=True and a message ID
                     if (
@@ -472,29 +472,29 @@ elif action == "send_checkout_otp":
                         and result.get("id")
                     ):
                         accepted = True
-
+                
                 else:
-
+                
                     # Preserve existing WATI acceptance logic
                     if (
                         isinstance(result, dict)
                         and result.get("result") is True
                         and not result.get("error")
                     ):
-
+                
                         batch_errors = result.get("errors")
                         has_batch_errors = False
-
+                
                         if isinstance(batch_errors, dict):
                             for error_key in batch_errors:
                                 if batch_errors[error_key]:
                                     has_batch_errors = True
-
+                
                         elif batch_errors:
                             has_batch_errors = True
-
+                
                         if not has_batch_errors:
-
+                
                             if (
                                 "receivers" not in result
                                 and isinstance(batch_errors, dict)
@@ -509,10 +509,10 @@ elif action == "send_checkout_otp":
                                 )
                             ):
                                 accepted = True
-
+                
                             else:
                                 for receiver in result.get("receivers") or []:
-
+                
                                     if (
                                         isinstance(receiver, dict)
                                         and str(receiver.get("waId") or "").strip() == digits
@@ -521,35 +521,35 @@ elif action == "send_checkout_otp":
                                         and receiver.get("localMessageId")
                                     ):
                                         accepted = True
-
+                
                 if not accepted:
-
+                
                     if isinstance(result, dict):
                         provider_detail = str(
                             result.get("error")
                             or result.get("message")
                             or "Provider did not confirm acceptance."
                         )
-
+                
                         provider_detail = (
                             provider_detail
                             + "\nProvider response: "
                             + str(result)
                         )
-
+                
                     else:
                         provider_detail = (
                             "Unexpected provider response type."
                         )
-
+                
                     frappe.throw(
                         "WhatsApp provider did not confirm acceptance."
                     )
-
-
-
+                
+                
+                
                 # No code or phone number in comments/logs.
-
+                
                 error_stage = "Save WhatsApp acceptance marker"
 
                 frappe.get_doc({
@@ -567,8 +567,8 @@ elif action == "send_checkout_otp":
                         + template_name
                     )
                 }).insert(ignore_permissions=True)
-
-
+                
+                
         except Exception as error:
             # Never roll back completed checkout because delivery failed.
             error_detail = str(error) or "No exception message was provided."

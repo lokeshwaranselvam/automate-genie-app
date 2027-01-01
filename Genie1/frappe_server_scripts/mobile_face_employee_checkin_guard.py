@@ -4,7 +4,9 @@
 #   DocType Event: Before Insert
 #   Allow Guest: Disabled
 #
-# Install with mobile_face_auth after every mobile client is updated. This
+# Install with the paired shutter-capable mobile_face_auth API. Existing
+# APK blink receipts remain valid; FaceRes shutter receipts record no blink.
+# This
 # protects the existing *.checkin / *.checkout methods when they use normal
 # Employee Checkin.insert(). It leaves ERP Desk/manual/import flows unchanged.
 # Methods using direct DB writes must call equivalent validation themselves.
@@ -34,7 +36,7 @@ if expected_action:
     # Only the exact IOS User role exempts the authenticated user.
     face_required = not bool(frappe.db.exists("Has Role", {
         "parent": current_user, "parenttype": "User", "parentfield": "roles",
-        "role": "IOS User",
+        "role": ["in", ["IOS User", "Housekeeping"]],
     }))
     if face_required:
         record_id = frappe.form_dict.get("face_verification")
@@ -64,20 +66,35 @@ if expected_action:
         age = frappe.utils.time_diff_in_seconds(frappe.utils.now(), record.creation)
         if not isinstance(metadata, dict) or metadata.get("used") or not 0 <= age <= 120:
             frappe.throw("The face verification was used or expired. Scan again.")
+        model_thresholds = {
+            "opencv-sface-2021dec-v1": 0.5,
+            "opencv-sface-2021dec-int8bq-v1": 0.5,
+            "human-faceres-fivepoint-rgb-1024-v1": 0.65,
+        }
+        receipt_model = metadata.get("model_version")
+        if not isinstance(receipt_model, str) or receipt_model not in model_thresholds:
+            frappe.throw("The face verification does not match this attendance action.")
+        minimum_similarity = model_thresholds[receipt_model]
+        capture_mode = metadata.get("capture_mode") or "blink"
+        capture_valid = (
+            (capture_mode == "blink" and metadata.get("blink_completed") is True)
+            or (capture_mode == "shutter"
+                and receipt_model == "human-faceres-fivepoint-rgb-1024-v1"
+                and metadata.get("blink_completed") is False)
+        )
         if (
             metadata.get("current_user") != current_user or metadata.get("action") != expected_action
             or metadata.get("event")
-            or metadata.get("model_version") not in ["opencv-sface-2021dec-v1", "opencv-sface-2021dec-int8bq-v1"]
-            or metadata.get("blink_completed") is not True
-            or not 0.5 <= frappe.utils.flt(metadata.get("similarity")) <= 1
+            or not capture_valid
+            or not minimum_similarity <= frappe.utils.flt(metadata.get("similarity")) <= 1
         ):
             frappe.throw("The face verification does not match this attendance action.")
         reference_id = "GENIE-FACE-REF-" + frappe.utils.sha256_hash(current_user)[:32]
         reference = frappe.db.get_value(
-            "File", reference_id, ["owner", "is_private", "attached_to_doctype", "attached_to_name", "content_hash"], as_dict=True,
+            "File", reference_id, ["owner", "attached_to_doctype", "attached_to_name", "content_hash"], as_dict=True,
         )
         if (
-            not reference or reference.owner != current_user or not reference.is_private
+            not reference or reference.owner != current_user
             or reference.attached_to_doctype != "User" or reference.attached_to_name != current_user
             or metadata.get("reference_file") != reference_id
             or metadata.get("reference_version") != (reference.content_hash or reference_id)

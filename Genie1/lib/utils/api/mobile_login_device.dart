@@ -1,3 +1,4 @@
+import '../sign_out_error.dart';
 import '../storage_diagnostics.dart';
 import 'dart:convert';
 import 'dart:math';
@@ -122,9 +123,7 @@ class MobileLoginDevice {
         body is! Map ||
         body['message'] is! Map ||
         body['message']['status'] != 'success') {
-      throw StateError(
-        'Could not complete sign-out on ERP. Check your connection and retry.',
-      );
+      throw SignOutRejected.fromResponse(response.statusCode, response.body);
     }
     await _storage.delete(key: _pendingName);
     if (await StorageDiagnostics.read(_storage, key: _activeName) == pending) {

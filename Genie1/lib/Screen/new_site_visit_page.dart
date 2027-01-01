@@ -276,7 +276,7 @@ class _NewSiteVisitPageState extends State<NewSiteVisitPage> {
       final value = opportunity[key]?.toString().trim() ?? '';
       if (value.isNotEmpty) return value;
     }
-    return opportunity['name']?.toString() ?? 'Opportunity';
+    return opportunity['name']?.toString() ?? 'Deal';
   }
 
   String _productEnquired(Map<String, dynamic> opportunity) =>
@@ -404,10 +404,10 @@ class _NewSiteVisitPageState extends State<NewSiteVisitPage> {
         _mobileMatches = matches;
         _mobileSearchMessage =
             matches.isEmpty
-                ? 'No opportunities found for this mobile number.'
+                ? 'No deals found for this mobile number.'
                 : matches.length == 1
-                ? '1 opportunity found and selected.'
-                : '${matches.length} opportunities found. Choose one below.';
+                ? '1 deal found and selected.'
+                : '${matches.length} deals found. Choose one below.';
       });
       final controller = _opportunityFieldController;
       if (matches.length == 1) {
@@ -1420,7 +1420,7 @@ class _NewSiteVisitPageState extends State<NewSiteVisitPage> {
         children: [
           _categorySummary(),
           _emptyMessage(
-            _error ?? 'No opportunities were found.',
+            _error ?? 'No deals were found.',
             canRetry: _error != null,
           ),
         ],
@@ -1447,7 +1447,7 @@ class _NewSiteVisitPageState extends State<NewSiteVisitPage> {
                   ],
                   decoration: _decoration(
                     'Mobile number',
-                    hint: 'Search opportunities by mobile number',
+                    hint: 'Search deals by mobile number',
                     prefixIcon: const Icon(Icons.phone_outlined),
                   ).copyWith(
                     helperText: _mobileSearchMessage,
@@ -1507,10 +1507,10 @@ class _NewSiteVisitPageState extends State<NewSiteVisitPage> {
                       focusNode: focusNode,
                       textInputAction: TextInputAction.next,
                       decoration: _decoration(
-                        'Opportunity *',
+                        'Deal *',
                         hint:
                             _mobileMatches == null
-                                ? 'Search by Opportunity ID or name'
+                                ? 'Search by Deal ID or name'
                                 : 'Choose from mobile number matches',
                         prefixIcon: const Icon(Icons.search_rounded),
                       ).copyWith(errorText: _opportunitySearchError),
@@ -1527,10 +1527,10 @@ class _NewSiteVisitPageState extends State<NewSiteVisitPage> {
                       onFieldSubmitted: (_) => onFieldSubmitted(),
                       validator: (value) {
                         if (value == null || value.trim().isEmpty) {
-                          return 'Opportunity is required.';
+                          return 'Deal is required.';
                         }
                         if (_opportunity == null) {
-                          return 'Select an opportunity from suggestions.';
+                          return 'Select a deal from suggestions.';
                         }
                         return null;
                       },
@@ -1615,7 +1615,7 @@ class _NewSiteVisitPageState extends State<NewSiteVisitPage> {
                 ..._locationFields(),
                 const SizedBox(height: 10),
                 const Text(
-                  'The map link will be resolved to latitude and longitude and saved with this opportunity location.',
+                  'The map link will be resolved to latitude and longitude and saved with this deal location.',
                   style: TextStyle(
                     color: _visitMuted,
                     fontSize: 12,

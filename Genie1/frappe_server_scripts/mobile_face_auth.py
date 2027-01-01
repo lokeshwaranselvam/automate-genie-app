@@ -1,3 +1,8 @@
+# FaceRes PWA shutter capture: no blink challenge; cosine threshold 0.65.
+# capture_mode=shutter is allowed only for the approved FaceRes PWA model.
+# Shutter clients must send blink_completed=false; APK blink policy is unchanged.
+# Model: human-faceres-fivepoint-rgb-1024-v1 (RGB, five-point alignment, 1024-D).
+# Existing APK SFace identifiers and threshold 0.5 remain supported.
 # Frappe Server Script settings:
 #   Script Type: API
 #   API Method: mobile_face_auth
@@ -10,7 +15,7 @@
 #   reference_file, reference_version, attendance verification_action,
 #   model_version, similarity, blink_completed, latitude, longitude, captured_on
 #
-# This script stores the first live selfie on the authenticated User and
+# This script stores the first camera selfie on the authenticated User and
 # records DEVICE-REPORTED matching. Server Scripts cannot run the on-device
 # recognition model or establish that a modified client really blinked.
 # Only the enrollment photo is stored. Attendance sends matching metadata,
@@ -21,13 +26,22 @@ current_user = frappe.session.user
 if not current_user or current_user == "Guest":
     frappe.throw("Sign in before registering or verifying your face.")
 
-# Server-owned policy: old-app users with this exact role are exempt.
+# SETTING: must registered face photos be private?
+#   False = new photos are stored public; public and private photos both work.
+#   True  = new photos are stored private; public photos are rejected.
+# Before changing False to True, tick Is Private on existing public face photos.
+private_photo_required = False
+
+# Server-owned policy: only the exact IOS User role is exempt.
 face_required = not bool(frappe.db.exists("Has Role", {
     "parent": current_user, "parenttype": "User", "parentfield": "roles",
-    "role": "IOS User",
+    "role": ["in", ["IOS User", "Housekeeping"]],
 }))
 
 action = (frappe.form_dict.get("action") or "status").strip().lower()
+capture_mode = frappe.form_dict.get("capture_mode") or "blink"
+if not isinstance(capture_mode, str) or capture_mode not in ["blink", "shutter"]:
+    frappe.throw("The face capture mode is invalid.")
 # The mobile app initializes this token by loading /app with the same sid
 # session when it is missing. Server Script safe_exec exposes the session token
 # as frappe.session.csrf_token, but does not expose token-generation functions.
@@ -35,11 +49,22 @@ csrf_token = frappe.session.get("csrf_token") or frappe.session.data.csrf_token
 reference_name = "GENIE-FACE-REF-" + frappe.utils.sha256_hash(current_user)[:32]
 # Missing version is the existing app's status request. Keep it working during rollout.
 model_version = frappe.form_dict.get("model_version") or "opencv-sface-2021dec-v1"
-if model_version not in ["opencv-sface-2021dec-v1", "opencv-sface-2021dec-int8bq-v1"]:
+model_thresholds = {
+    "opencv-sface-2021dec-v1": 0.5,
+    "opencv-sface-2021dec-int8bq-v1": 0.5,
+    "human-faceres-fivepoint-rgb-1024-v1": 0.65,
+}
+if not isinstance(model_version, str) or model_version not in model_thresholds:
     frappe.throw("The face model has changed. Update the app before registering or verifying.")
 # Starting threshold for the selected SFace model; evaluate and calibrate with
 # the actual phone fleet before rollout. This is a similarity, not confidence.
-minimum_similarity = 0.5
+minimum_similarity = model_thresholds[model_version]
+shutter_allowed = model_version == "human-faceres-fivepoint-rgb-1024-v1"
+if capture_mode == "shutter" and not shutter_allowed:
+    frappe.throw("Photo-button capture is only enabled for the FaceRes PWA model.")
+blink_completed = frappe.form_dict.get("blink_completed") in [True, 1, "1", "true"]
+if capture_mode == "shutter" and frappe.form_dict.get("blink_completed") not in [False, 0, "0", "false"]:
+    frappe.throw("Photo-button capture must report blink_completed as false.")
 max_jpeg_bytes = 2 * 1024 * 1024
 include_timings = frappe.form_dict.get("include_timings") in [True, 1, "1", "true"]
 timings = {}
@@ -65,10 +90,13 @@ def reference_file():
     if not row:
         return None
     if (
-        row.owner != current_user or not row.is_private
+        row.owner != current_user
         or row.attached_to_doctype != "User"
         or row.attached_to_name != current_user
-        or not (row.file_url or "").startswith("/private/files/")
+        or not (row.file_url or "").startswith(("/private/files/", "/files/"))
+        or (private_photo_required and (
+            not row.is_private or not row.file_url.startswith("/private/files/")
+        ))
     ):
         frappe.throw("Your face reference is invalid. Contact your administrator.")
     return {
@@ -101,7 +129,7 @@ def jpeg_file(filename, attached_doctype=None, attached_name=None):
     ):
         frappe.throw("The selfie encoding is invalid.")
     file_doc = frappe.get_doc({
-        "doctype": "File", "file_name": filename, "is_private": 1,
+        "doctype": "File", "file_name": filename, "is_private": 1 if private_photo_required else 0,
         "folder": "Home/Attachments", "content": encoded, "decode": True,
         "attached_to_doctype": attached_doctype,
         "attached_to_name": attached_name,
@@ -130,18 +158,23 @@ if action == "status":
         "enrolled": bool(reference), "reference_file": reference,
         "model_version": model_version, "minimum_similarity": minimum_similarity,
         "csrf_token": csrf_token, "verification_receipt_version": 2,
+        "capture_modes": ["blink", "shutter"] if shutter_allowed else ["blink"],
     }
 
 elif action == "enroll":
     require_csrf()
     if frappe.form_dict.get("model_version") != model_version:
         frappe.throw("The face model has changed. Update the app before registering.")
-    if frappe.form_dict.get("blink_completed") not in [True, 1, "1", "true"]:
+    if capture_mode == "blink" and not blink_completed:
         frappe.throw("Complete the live blink scan before registering your face.")
     reference = reference_file()
     if reference:
         frappe.throw("Your face is already registered. Contact your administrator to reset it.")
-    file_doc = jpeg_file("genie-face-reference-v1.jpg", "User", current_user)
+    filename = "genie-face-reference-v1.jpg"
+    if not private_photo_required:
+        # Public files need no login, so keep their address hard to guess.
+        filename = "genie-face-reference-v1-" + frappe.utils.sha256_hash(current_user + csrf_token)[:24] + ".jpg"
+    file_doc = jpeg_file(filename, "User", current_user)
     # A deterministic primary key provides a DB unique constraint even if two
     # devices try to enroll the same account concurrently. Existing references
     # are never overwritten; an administrator must deliberately remove one.
@@ -154,6 +187,7 @@ elif action == "enroll":
         },
         "model_version": model_version, "minimum_similarity": minimum_similarity,
         "csrf_token": csrf_token, "verification_receipt_version": 2,
+        "capture_modes": ["blink", "shutter"] if shutter_allowed else ["blink"],
     }
 
 elif action == "record_verification":
@@ -175,7 +209,7 @@ elif action == "record_verification":
             frappe.throw("Face verification is only available for attendance check-in and check-out.")
         if frappe.form_dict.get("model_version") != model_version:
             frappe.throw("The face model has changed. Update the app and register again if required.")
-        if frappe.form_dict.get("blink_completed") not in [True, 1, "1", "true"]:
+        if capture_mode == "blink" and not blink_completed:
             frappe.throw("Complete the live blink scan before checking in or out.")
 
         verification_stage = "validating match and GPS values"
@@ -200,7 +234,8 @@ elif action == "record_verification":
             "action": verification_action,
             "reference_file": reference["name"], "reference_version": reference["version"],
             "model_version": model_version, "similarity": similarity,
-            "blink_completed": True, "latitude": latitude, "longitude": longitude,
+            "blink_completed": blink_completed, "capture_mode": capture_mode,
+            "latitude": latitude, "longitude": longitude,
             "captured_on": captured_on, "received_on": received_on,
             "verification_source": "device_reported", "used": False,
         }

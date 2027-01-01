@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:homegenie/Screen/my_performance_page.dart';
 import 'package:homegenie/Screen/session_webview.dart';
@@ -14,7 +15,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'performance_api_test.dart' show performancePayload;
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({}));
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    dotenv.testLoad(fileInput: 'SITE_URL=https://erp.example.test/');
+  });
   setUpAll(() async {
     final fontPath = Platform.environment['PERFORMANCE_PREVIEW_FONT'];
     if (fontPath != null) {
@@ -105,7 +109,7 @@ void main() {
     final attendance = tester.widget<SessionWebView>(
       find.byType(SessionWebView),
     );
-    expect(attendance.url, 'https://erp.homegeniegroup.in/GOAD');
+    expect(attendance.url, 'https://erp.example.test/GOAD');
     expect(attendance.embedded, isTrue);
     expect(find.text('Leads vs Conversions'), findsNothing);
     await tester.tap(find.text('Sales'));

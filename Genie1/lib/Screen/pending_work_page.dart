@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:homegenie/utils/theme/brand_theme.dart';
 
+import '../utils/site_url.dart';
 import '../utils/widget/home_back_button.dart';
 import 'session_webview.dart';
 
@@ -42,8 +43,8 @@ class PendingWorkPageState extends State<PendingWorkPage> {
           ),
         ),
       ),
-      body: const SessionWebView(
-        url: 'https://erp.homegeniegroup.in/TG',
+      body: SessionWebView(
+        url: sitePageUrl('/TG'),
         title: 'My Tasks',
         embedded: true,
       ),

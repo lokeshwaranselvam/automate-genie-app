@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'session_auth.dart';
 import 'lead_call_notification.dart';
+import 'link_notification.dart';
 import 'sales_summary_notification.dart';
 
 String notificationText(dynamic value) =>
@@ -37,6 +38,8 @@ class InboxNotification {
     this.callPhone = '',
     this.pageRoute = '',
     this.notificationName = '',
+    this.link = '',
+    this.linkLabel = '',
     this.read = false,
     this.receivedViaPush = false,
   });
@@ -44,6 +47,9 @@ class InboxNotification {
   final String doctype, callPhone;
   final String pageRoute;
   final String notificationName;
+
+  /// Complete address and button label supplied by a LINK_NOTIFICATION.
+  final String link, linkLabel;
   bool get isSalesSummary =>
       pageRoute == salesSummaryRoute ||
       notificationName == 'TOMORROW-COLLECTION' ||
@@ -90,6 +96,8 @@ class InboxNotification {
         callPhone: row['call_phone']?.toString() ?? '',
         pageRoute: salesSummaryPageRoute(row['page_route']),
         notificationName: row['notification_name']?.toString() ?? '',
+        link: LinkNotification.safeLink(row['link']?.toString() ?? ''),
+        linkLabel: row['link_label']?.toString() ?? '',
         read: row['read'] == true || row['read'] == 1,
         receivedViaPush:
             row['received_via_push'] == true ||
@@ -106,6 +114,8 @@ class InboxNotification {
     'call_phone': callPhone,
     'page_route': pageRoute,
     'notification_name': notificationName,
+    if (link.isNotEmpty) 'link': link,
+    if (link.isNotEmpty) 'link_label': linkLabel,
     'read': read,
     'received_via_push': receivedViaPush,
   };
@@ -291,6 +301,7 @@ class NotificationInbox {
       return;
     }
     final leadCall = LeadCallNotification.fromData(message.data);
+    final linked = LinkNotification.fromData(message.data);
     final title =
         message.notification?.title ??
         message.data['title']?.toString() ??
@@ -328,6 +339,8 @@ class NotificationInbox {
       callPhone: leadCall?.phone ?? '',
       pageRoute: isSalesSummaryPush(message.data) ? salesSummaryRoute : '',
       notificationName: message.data['notification_name']?.toString() ?? '',
+      link: linked?.link ?? '',
+      linkLabel: linked?.label ?? '',
     );
     final write = _queueWrite(() async {
       await prefs.reload();

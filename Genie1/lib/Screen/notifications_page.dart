@@ -160,6 +160,17 @@ class _NotificationsPageState extends State<NotificationsPage>
         await Navigator.of(context).push<void>(
           MaterialPageRoute(builder: (_) => const SalesSummaryWebViewPage()),
         );
+      } else if (item.link.isNotEmpty) {
+        await Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder:
+                (_) => SessionWebView(
+                  url: item.link,
+                  title: item.title,
+                  blockSystemBack: false,
+                ),
+          ),
+        );
       } else {
         if (!item.hasErpDocumentLink) return;
         final document = DocumentNotification.fromData({
@@ -299,6 +310,7 @@ class _NotificationsPageState extends State<NotificationsPage>
           if (item.body.isEmpty && item.reference.isEmpty)
             const Text('No additional details.'),
           if (item.isSalesSummary ||
+              item.link.isNotEmpty ||
               item.hasErpDocumentLink ||
               item.callPhone.isNotEmpty)
             Padding(
@@ -311,6 +323,12 @@ class _NotificationsPageState extends State<NotificationsPage>
                       onPressed: _opening ? null : () => _openItem(item),
                       icon: const Icon(Icons.bar_chart_rounded),
                       label: const Text('View sales summary'),
+                    )
+                  else if (item.link.isNotEmpty)
+                    TextButton.icon(
+                      onPressed: _opening ? null : () => _openItem(item),
+                      icon: const Icon(Icons.open_in_new),
+                      label: Text(item.linkLabel),
                     )
                   else if (item.hasErpDocumentLink)
                     TextButton.icon(

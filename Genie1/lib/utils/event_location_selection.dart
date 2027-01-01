@@ -47,6 +47,46 @@ String eventOpportunityName(Map details) {
   return '';
 }
 
+/// Map link, short link or coordinates saved on the Event's linked CRM Deal.
+String eventDealMapLink(Map details) {
+  final references = details['reference_details'];
+  if (references is! List) return '';
+  for (final row in references.whereType<Map>()) {
+    if (_text(row['doctype']) == 'CRM Deal') {
+      final link = _text(row['map_link']);
+      if (link.isNotEmpty) return link;
+    }
+  }
+  return '';
+}
+
+/// The Deal has one destination; its Home/Site/Others type is on the Event.
+Future<Map<String, dynamic>> eventDealLocationRow(Map event, String link) async {
+  final savedType = _text(event['custom_location_type']);
+  final standardType = _text(event['location']);
+  final isType = const [
+    'home',
+    'site',
+    'office',
+    'others',
+  ].contains(standardType.toLowerCase());
+  LatLng? point;
+  try {
+    point = await LocationHelper.coordinatesFromSavedLocation(
+      link,
+    ).timeout(const Duration(seconds: 12));
+  } catch (_) {
+    // An unreadable link must not stop the visit page from loading.
+  }
+  return {
+    'location': link,
+    'location_type':
+        savedType.isNotEmpty ? savedType : (isType ? standardType : ''),
+    'latitude': point?.latitude,
+    'longitude': point?.longitude,
+  };
+}
+
 LatLng? eventLocationCoordinates(Map row) {
   final lat = double.tryParse(_text(row['latitude']));
   final lng = double.tryParse(_text(row['longitude']));

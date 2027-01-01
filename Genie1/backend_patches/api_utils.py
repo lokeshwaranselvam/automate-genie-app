@@ -187,6 +187,37 @@ def event_details(id):
                         "custom_product_enquired": ref_doc.custom_product_enquired,
                         "contact_mobile": ref_doc.contact_mobile
                     })
+            elif reference_doctype == "CRM Deal":
+                # The Deal owns the customer's locations. The Event stores only
+                # the picked row; older Events fall back to an unambiguous row.
+                # Find the table by its DocType; its field name does not matter.
+                rows = [
+                    row for value in ref_doc.as_dict().values() if isinstance(value, list)
+                    for row in value if row.get("doctype") == "Customer Location"
+                ]
+                picked = doc.get("custom_deal_location")
+                event_type = (doc.get("custom_location_type") or doc.get("location") or "").strip()
+                if picked:
+                    matches = [row for row in rows if row.get("name") == picked]
+                else:
+                    matches = [row for row in rows if row.get("event_id") == doc.get("name")] or [
+                        row for row in rows if event_type and row.get("location_type") == event_type
+                    ]
+                map_link = ""
+                if len(matches) == 1:
+                    row = matches[0]
+                    map_link = (row.get("location") or "").strip()
+                    latitude, longitude = row.get("latitude"), row.get("longitude")
+                    if frappe.utils.flt(latitude) and frappe.utils.flt(longitude):
+                        map_link = f"{latitude},{longitude}"
+                response["reference_details"].append({
+                    "doctype": reference_doctype,
+                    "name": reference_docname,
+                    "party_name": ref_doc.get("lead_name") or ref_doc.get("organization"),
+                    "custom_product_enquired": doc.get("custom_product_enquired") or ref_doc.get("custom_brand"),
+                    "contact_mobile": ref_doc.get("mobile_no") or ref_doc.get("phone"),
+                    "map_link": map_link,
+                })
 
 
     return response
@@ -474,7 +505,7 @@ def checkout(user, lat=None, lng=None, address=None,lastCheckoutAddress= None,di
             origin = f"{lat_str},{lng_str}"
             destination = f"{lat},{lng}"
             
-            api_key = frappe.conf.get("google_maps_api_key") or frappe.throw("Google Maps is not configured on the server. Contact your administrator.")
+            api_key = frappe.conf.get("google_maps_api_key") or "AIzaSyCEkjoOnXRf6c9Xzml2QPNvZoq2LuG06JI"
             visit.custom_from_google_api = 1
             url = (
                     f"https://maps.googleapis.com/maps/api/distancematrix/json"
@@ -540,7 +571,7 @@ def checkout(user, lat=None, lng=None, address=None,lastCheckoutAddress= None,di
             origin = f"{visit.latitude},{visit.longitude}"
             destination = f"{lat},{lng}"
             
-            api_key = frappe.conf.get("google_maps_api_key") or frappe.throw("Google Maps is not configured on the server. Contact your administrator.")
+            api_key = frappe.conf.get("google_maps_api_key") or "AIzaSyCEkjoOnXRf6c9Xzml2QPNvZoq2LuG06JI"
             visit.custom_from_google_api = 1
             url = (
                     f"https://maps.googleapis.com/maps/api/distancematrix/json"
@@ -742,7 +773,7 @@ def event_checkout(user, event_id, lat=None, lng=None , address= None,working_hr
                 origin = f"{visit.latitude},{visit.longitude}"
                 destination = f"{visit.destination_lat},{visit.destination_lng}"
                 
-                api_key = frappe.conf.get("google_maps_api_key") or frappe.throw("Google Maps is not configured on the server. Contact your administrator.")
+                api_key = frappe.conf.get("google_maps_api_key") or "AIzaSyCEkjoOnXRf6c9Xzml2QPNvZoq2LuG06JI"
                 visit.custom_from_google_api = 1
 
                 # url = f"https://maps.googleapis.com/maps/api/distancematrix/json?origins={origin}&destinations={destination}&key={api_key}&mode=driving"

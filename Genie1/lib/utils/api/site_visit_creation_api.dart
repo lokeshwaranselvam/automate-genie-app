@@ -359,7 +359,7 @@ class SiteVisitCreationApi {
     final text = query.trim();
     if (text.length < 2 || text.length > 140) {
       throw ArgumentError(
-        'Enter between 2 and 140 characters of the Opportunity ID or name.',
+        'Enter between 2 and 140 characters of the Deal ID or name.',
       );
     }
     final user =
@@ -385,7 +385,7 @@ class SiteVisitCreationApi {
     final rows = result['opportunities'];
     if (rows is! List || rows.any((row) => row is! Map)) {
       throw const FormatException(
-        'The site visit service returned an invalid Opportunity search response.',
+        'The site visit service returned an invalid Deal search response.',
       );
     }
     return rows.map((row) => Map<String, dynamic>.from(row as Map)).toList();
