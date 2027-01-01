@@ -18,6 +18,25 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <style>
+    /* Keep the web shell within the device width, including platform views. */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+    }
+    body { position: fixed; inset: 0; }
+    flutter-view {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin-inline: auto;
+    }
+  </style>
   <meta name="theme-color" content="#1768C4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">

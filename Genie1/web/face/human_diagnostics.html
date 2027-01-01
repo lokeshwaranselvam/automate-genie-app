@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PWA face test</title>
+<style>body{font:16px system-ui;max-width:640px;margin:auto;padding:16px;color:#17213a}video{width:100%;max-height:55vh;background:#111;transform:scaleX(-1);border-radius:16px}button{font:inherit;padding:12px;margin:6px}pre{white-space:pre-wrap;background:#eef1f7;padding:12px}#status{min-height:3em}</style>
+<script src="human_bridge.js" defer></script><script src="human_diagnostics.js" defer></script></head>
+<body><h1>PWA face test</h1>
+<p>Tests Human + MobileFaceNet on this phone. This page does not sign in, submit attendance, upload camera images, or save face templates.</p>
+<p><strong>Experimental: identity matching failed the local different-person check. This model is not enabled for attendance. These tests check loading, repeated inference, and camera operation only.</strong></p>
+<video id="camera" autoplay muted playsinline></video>
+<p id="status" role="status">Ready. Keep this page open during the test.</p>
+<button id="runtime">Test models</button><button id="start">Test camera</button><button id="stop">Stop</button><button id="download">Download report</button>
+<pre id="report">Ready.</pre>
+<p>Eye openness is a pilot geometry measurement. Device testing is required for blink reliability and recognition accuracy. Tensor counts do not measure total iOS process memory.</p>
+</body></html>

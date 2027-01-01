@@ -7,10 +7,124 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tool"))
-from serve_pwa_local import LocalPwaServer
+from serve_pwa_local import LocalPwaServer, local_page_urls
 
 
 class ProxyTests(unittest.TestCase):
+    def test_frappe_root_rpc_get_and_post_reach_erp_without_redirect(self):
+        for method, path, body in (
+            ('GET', '/?action=verify&employee=TEST&cmd=canteen_employee_access', None),
+            ('POST', '/', b'cmd=canteen_employee_access&action=verify&employee=TEST'),
+        ):
+            with self.subTest(method=method), patch('serve_pwa_local.http.client.HTTPSConnection') as upstream:
+                response = upstream.return_value.getresponse.return_value
+                response.status = 200
+                response.getheader.return_value = None
+                response.getheaders.return_value = [('Content-Type', 'application/json')]
+                response.read.side_effect = [b'{"message":{"success":true}}', b'']
+                status, headers, result = self.request(path, method, body, {
+                    'Cookie': 'sid=test', 'X-Frappe-CSRF-Token': 'csrf-test',
+                    'Origin': self.server.local_origin,
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                })
+                self.assertEqual(status, 200)
+                self.assertEqual(result, b'{"message":{"success":true}}')
+                self.assertFalse(any(key.lower() == 'location' for key, value in headers))
+                args = upstream.return_value.request.call_args.args
+                self.assertEqual(args[:3], (method, path, body))
+                self.assertEqual(args[3]['Cookie'], 'sid=test')
+                self.assertEqual(args[3]['X-Frappe-CSRF-Token'], 'csrf-test')
+                self.assertEqual(args[3]['Origin'], 'https://erp.example.test')
+        self.assertEqual(self.request('/')[0], 302)
+
+    def test_page_url_mapping_keeps_paths_queries_and_unrelated_origins(self):
+        source = b'''const API="https://erp.example.test/api/method/Tsg";
+fetch(`${API}?action=get&all_data=1`);
+const other="https://erp.example.test.attacker.test/api/method/Tsg";
+const external="https://other.example.test/api";
+const relative="/api/resource/Task";'''
+        result = local_page_urls(source, "https://erp.example.test", "https://192.168.29.124:8765")
+        self.assertIn(b'const API="https://192.168.29.124:8765/api/method/Tsg"', result)
+        self.assertIn(b'fetch(`${API}?action=get&all_data=1`)', result)
+        for unchanged in (b'https://erp.example.test.attacker.test/api/method/Tsg',
+                          b'https://other.example.test/api', b'/api/resource/Task'):
+            self.assertIn(unchanged, result)
+
+    def test_html_and_script_api_urls_are_same_origin_before_execution(self):
+        for content_type in ("text/html; charset=utf-8", "application/javascript"):
+            with self.subTest(content_type=content_type), patch("serve_pwa_local.http.client.HTTPSConnection") as upstream:
+                response = upstream.return_value.getresponse.return_value
+                response.status = 200
+                response.getheader.return_value = None
+                response.getheaders.return_value = [("Content-Type", content_type),
+                    ("X-Frame-Options", "SAMEORIGIN"), ("ETag", "upstream-body")]
+                response.read.return_value = b'const API="https://erp.example.test/api/method/Tsg";'
+                status, headers, body = self.request("/TG", headers={"Cookie": "sid=test"})
+                self.assertEqual(status, 200)
+                self.assertIn((self.server.local_origin + '/api/method/Tsg').encode(), body)
+                self.assertIn(("X-Frame-Options", "SAMEORIGIN"), headers)
+                self.assertFalse(any(key.lower() == 'etag' for key, value in headers))
+                self.assertEqual(upstream.return_value.request.call_args.args[3]['Cookie'], 'sid=test')
+
+    def test_api_json_and_binary_downloads_are_not_rewritten(self):
+        for content_type in ("application/json", "application/octet-stream"):
+            with self.subTest(content_type=content_type), patch("serve_pwa_local.http.client.HTTPSConnection") as upstream:
+                response = upstream.return_value.getresponse.return_value
+                response.status = 200
+                response.getheader.return_value = None
+                response.getheaders.return_value = [("Content-Type", content_type)]
+                expected = b'{"reference":"https://erp.example.test/private/files/image.jpg"}'
+                response.read.side_effect = [expected, b'']
+                status, _, body = self.request('/api/method/example')
+                self.assertEqual(status, 200)
+                self.assertEqual(body, expected)
+
+    def test_dev_tunnel_rewritten_host_serves_the_public_https_environment(self):
+        values = {"SITE_URL": "https://erp.example.test/", "URL": "https://erp.example.test/api/method/company.api"}
+        with tempfile.TemporaryDirectory() as root:
+            with LocalPwaServer(0, root, values, public_origin="https://pilot.devtunnels.ms", dev_tunnel=True) as server:
+                thread = threading.Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    for origin, expected in ((f"http://localhost:{server.server_port}", 200),
+                                             ("https://pilot.devtunnels.ms", 200),
+                                             ("https://attacker.test", 403)):
+                        connection = http.client.HTTPConnection("127.0.0.1", server.server_port)
+                        connection.request("GET", "/genie/assets/.env", headers={
+                            "Host": f"localhost:{server.server_port}", "Origin": origin,
+                        })
+                        response = connection.getresponse()
+                        body = response.read()
+                        self.assertEqual(response.status, expected)
+                        if expected == 200:
+                            self.assertIn(b"SITE_URL=https://pilot.devtunnels.ms/", body)
+                        connection.close()
+                finally:
+                    server.shutdown()
+                    thread.join()
+
+    def test_dev_tunnel_cannot_be_enabled_without_an_https_public_origin(self):
+        values = {"SITE_URL": "https://erp.example.test/", "URL": "https://erp.example.test/api/method/company.api"}
+        with tempfile.TemporaryDirectory() as root:
+            with self.assertRaises(ValueError):
+                LocalPwaServer(0, root, values, dev_tunnel=True)
+
+    def test_lan_http_and_invalid_forwarding_origins_are_rejected(self):
+        values = {"SITE_URL": "https://erp.example.test/", "URL": "https://erp.example.test/api/method/company.api"}
+        with tempfile.TemporaryDirectory() as root:
+            with self.assertRaisesRegex(ValueError, "LAN hosting requires HTTPS"):
+                LocalPwaServer(0, root, values, host="0.0.0.0")
+            for origin in ("http://phone.test", "https://phone.test/path", "https://user:pass@phone.test"):
+                with self.subTest(origin=origin), self.assertRaises(ValueError):
+                    LocalPwaServer(0, root, values, public_origin=origin)
+
+    def test_https_forwarding_origin_is_used_without_weakening_host_checks(self):
+        values = {"SITE_URL": "https://erp.example.test/", "URL": "https://erp.example.test/api/method/company.api"}
+        with tempfile.TemporaryDirectory() as root:
+            with LocalPwaServer(0, root, values, public_origin="https://phone.example.test") as server:
+                self.assertEqual(server.local_origin, "https://phone.example.test")
+                self.assertIn(b"SITE_URL=https://phone.example.test/", server.environment)
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.root = Path(self.directory.name)
@@ -64,7 +178,7 @@ class ProxyTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertEqual(body, b"local app")
             self.assertEqual(self.request("/", headers=headers)[0], 302)
-            for path in ("/api/method/logout", "/genie/assets/.env", "/genie/../api/method/logout"):
+            for path in ("/api/method/logout", "/genie/assets/.env", "/genie/../api/method/logout", "/?cmd=logout"):
                 self.assertEqual(self.request(path, headers=headers)[0], 403)
             self.assertEqual(self.request("/genie/", "POST", headers=headers)[0], 403)
             self.assertEqual(self.request("/genie/", headers={

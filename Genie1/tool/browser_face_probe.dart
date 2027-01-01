@@ -28,6 +28,8 @@ Future<JSString> _run(String input) async {
       'score': score,
       'reference': reference,
     }).toJS;
+  } catch (error) {
+    return jsonEncode({'error': error.toString()}).toJS;
   } finally {
     await source.delete();
     await variant?.delete();

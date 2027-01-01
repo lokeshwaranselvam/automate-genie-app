@@ -1,0 +1,29 @@
+{
+  "modelSourceCommit": "bc66dc53bac03c96d35a7e6daaf717e72f3985f5",
+  "assets": [
+    {
+      "name": "faceres.json",
+      "url": "https://raw.githubusercontent.com/vladmandic/human-models/bc66dc53bac03c96d35a7e6daaf717e72f3985f5/models/faceres.json",
+      "sha256": "5b83d49c0385d2e68a05122441b94226313677cae9fcc40b9587ad50079eb4df",
+      "bytes": 71432
+    },
+    {
+      "name": "faceres.bin",
+      "url": "https://raw.githubusercontent.com/vladmandic/human-models/bc66dc53bac03c96d35a7e6daaf717e72f3985f5/models/faceres.bin",
+      "sha256": "2c7d2d62b76c97528b736527aa09d310ea71743c9e3e79fb6c62d4b2d73af79b",
+      "bytes": 6978814
+    },
+    {
+      "name": "mobileface.json",
+      "url": "https://raw.githubusercontent.com/vladmandic/human-models/bc66dc53bac03c96d35a7e6daaf717e72f3985f5/models/mobileface.json",
+      "sha256": "b62d89d9e1401a2572e011e8691699f2432c1a6f56cda0dad7ddbdecacf1bbab",
+      "bytes": 33044
+    },
+    {
+      "name": "mobileface.bin",
+      "url": "https://raw.githubusercontent.com/vladmandic/human-models/bc66dc53bac03c96d35a7e6daaf717e72f3985f5/models/mobileface.bin",
+      "sha256": "403b53d95120c93c8417951b05d816197aa1794372b47e7629801156c701be5c",
+      "bytes": 2183192
+    }
+  ]
+}

@@ -123,6 +123,18 @@ void main() {
       expect(await cache.read('account-a'), isNull);
     },
   );
+  test(
+    '192-D diagnostic templates cannot be reused as 128-D SFace templates',
+    () async {
+      final cache = FaceTemplateCache();
+      final diagnostic = List<double>.generate(192, (i) => i == 0 ? 1 : 0);
+      await cache.write('human-model', diagnostic);
+      expect(await cache.read('human-model', dimensions: 192), diagnostic);
+      expect(await cache.read('human-model'), isNull);
+      await cache.write('sface-model', vector(0));
+      expect(await cache.read('sface-model', dimensions: 192), isNull);
+    },
+  );
   for (final redirected in [false, true]) {
     test(
       'browser Desk bootstrap validates final origin: $redirected',

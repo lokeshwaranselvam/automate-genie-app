@@ -14,10 +14,24 @@ class FaceEmbeddingException implements Exception {
 
 class FaceEmbeddingService {
   static final instance = FaceEmbeddingService();
-  static const modelAsset = 'assets/face_recognition/sface_2021dec.onnx';
-  static const modelVersion = 'opencv-sface-2021dec-int8bq-v1';
-  static const embeddingDimensions = 128;
-  static const pilotCosineThreshold = 0.5;
+  // FaceRes is a PWA pilot only. Native builds keep their SFace implementation.
+  static const useFaceRes = bool.fromEnvironment('PWA_FACERES_PILOT');
+  static const useHuman = useFaceRes || bool.fromEnvironment('PWA_HUMAN_TEST');
+  static const modelAsset =
+      useFaceRes
+          ? 'face/vendor/human/models/faceres.json'
+          : useHuman
+          ? 'face/vendor/human/models/mobilefacenet.json'
+          : 'assets/face_recognition/sface_2021dec.onnx';
+  static const modelVersion =
+      useFaceRes
+          ? 'human-faceres-fivepoint-rgb-1024-v1'
+          : useHuman
+          ? 'human-mobilefacenet-192-rgb-v1'
+          : 'opencv-sface-2021dec-int8bq-v1';
+  static const embeddingDimensions = useFaceRes ? 1024 : (useHuman ? 192 : 128);
+  // Separate pilot policy, not a calibrated production accuracy guarantee.
+  static const pilotCosineThreshold = useHuman ? 0.65 : 0.5;
   Future<void> _operations = Future.value();
   Future<void> warmUp() => BrowserFaceRuntime.warmUp();
   Future<List<double>> embeddingFromFile(File file) => _embed(file, false);
@@ -134,7 +148,9 @@ class FaceEmbeddingService {
           value(key) > 1 ||
           value(key) < (capture ? .65 : .55),
     )) {
-      throw const FaceEmbeddingException('Keep both eyes open after blinking.');
+      throw const FaceEmbeddingException(
+        'Keep both eyes open and take the photo again.',
+      );
     }
   }
 

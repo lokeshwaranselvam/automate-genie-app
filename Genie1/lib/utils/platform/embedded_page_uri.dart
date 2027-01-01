@@ -8,12 +8,17 @@ Uri? embeddedPageUri(
 }) {
   final page = Uri.tryParse(value);
   final localSite = Uri.tryParse(site ?? '');
-  final localApp =
-      app.scheme == 'http' &&
-      app.host == 'localhost' &&
+  final sameOriginSite =
       localSite != null &&
       localSite.hasAuthority &&
+      localSite.userInfo.isEmpty &&
+      (localSite.scheme == 'http' || localSite.scheme == 'https') &&
       localSite.origin == app.origin;
+  final localApp =
+      app.scheme == 'http' && app.host == 'localhost' && sameOriginSite;
+  // The test server explicitly supplies both SITE_URL and WEB_PROXY_ERP_ORIGIN.
+  // HTTPS LAN addresses and HTTPS tunnels need the same routing as localhost.
+  final proxyApp = sameOriginSite && (app.scheme == 'https' || localApp);
   if (page == null ||
       page.host.isEmpty ||
       page.userInfo.isNotEmpty ||
@@ -22,7 +27,7 @@ Uri? embeddedPageUri(
     return null;
   }
   final upstream = Uri.tryParse(proxyErpOrigin ?? '');
-  if (localApp &&
+  if (proxyApp &&
       upstream != null &&
       upstream.scheme == 'https' &&
       upstream.userInfo.isEmpty &&

@@ -25,6 +25,80 @@ void main() {
     expect(resolve('http://localhost:8766/materialtrack'), isNull);
     expect(resolve('http://localhost:8765/materialtrack', site: null), isNull);
   });
+  test('HTTPS Wi-Fi and tunnel ERP pages use the configured local proxy', () {
+    for (final origin in [
+      'https://192.168.29.124:8765',
+      'https://localhost:8765',
+      'https://genie-test.example.test',
+    ]) {
+      for (final route in ['/TG', '/GOAD?view=month#attendance', '/SVR']) {
+        expect(
+          embeddedPageUri(
+            'https://erp.homegeniegroup.in$route',
+            app: Uri.parse('$origin/genie/'),
+            site: '$origin/',
+            proxyErpOrigin: 'https://erp.homegeniegroup.in',
+          ).toString(),
+          '$origin$route',
+        );
+      }
+    }
+  });
+  test(
+    'HTTPS production, unrelated hosts and mismatched settings are not rewritten',
+    () {
+      final app = Uri.parse('https://192.168.29.124:8765/genie/');
+      const page = 'https://erp.homegeniegroup.in/TG';
+      expect(
+        embeddedPageUri(page, app: app, site: app.origin).toString(),
+        page,
+      );
+      expect(
+        embeddedPageUri(
+          page,
+          app: app,
+          site: 'https://wrong.example.test',
+          proxyErpOrigin: 'https://erp.homegeniegroup.in',
+        ).toString(),
+        page,
+      );
+      expect(
+        embeddedPageUri(
+          'https://other.example.test/TG',
+          app: app,
+          site: app.origin,
+          proxyErpOrigin: 'https://erp.homegeniegroup.in',
+        ).toString(),
+        'https://other.example.test/TG',
+      );
+      expect(
+        embeddedPageUri(
+          'http://erp.homegeniegroup.in/TG',
+          app: app,
+          site: app.origin,
+          proxyErpOrigin: 'https://erp.homegeniegroup.in',
+        ),
+        isNull,
+      );
+      expect(
+        embeddedPageUri(
+          page,
+          app: app,
+          site: app.origin,
+          proxyErpOrigin: 'https://user:password@erp.homegeniegroup.in',
+        ).toString(),
+        page,
+      );
+      expect(
+        embeddedPageUri(
+          page,
+          app: Uri.parse('https://erp.homegeniegroup.in/AGpwa/'),
+          site: 'https://erp.homegeniegroup.in/',
+        ).toString(),
+        page,
+      );
+    },
+  );
   test('external Tasks and SVR retain the exact requested URLs', () {
     for (final page in ['TGC', 'SVR']) {
       final value = 'https://16.itgenie.online/$page';

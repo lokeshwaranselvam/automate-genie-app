@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import 'session_auth.dart';
 import '../face/face_performance_trace.dart';
+import '../face/face_embedding_service.dart';
 
 class FaceEnrollmentStatus {
   const FaceEnrollmentStatus({
@@ -37,6 +38,8 @@ class FaceVerificationReceipt {
 
 /// Uses the verified Frappe session, never an employee/user supplied by a form.
 class FaceAuthApi {
+  static const usesShutterCapture =
+      kIsWeb && bool.fromEnvironment('PWA_FACERES_PILOT');
   FaceAuthApi({
     http.Client? client,
     Future<String?> Function()? sessionId,
@@ -48,7 +51,7 @@ class FaceAuthApi {
        _siteOverride = site;
 
   static final instance = FaceAuthApi();
-  static const modelVersion = 'opencv-sface-2021dec-int8bq-v1';
+  static const modelVersion = FaceEmbeddingService.modelVersion;
   static const _timeout = Duration(seconds: 25);
   static const _imageUploadTimeout = Duration(seconds: 90);
   final http.Client _client;
@@ -163,6 +166,13 @@ class FaceAuthApi {
       throw StateError('ERP did not return a session CSRF token.');
     }
     final reference = message['reference_file'];
+    if (usesShutterCapture &&
+        (message['capture_modes'] is! List ||
+            !(message['capture_modes'] as List).contains('shutter'))) {
+      throw StateError(
+        'Update both ERP face scripts for photo-button capture, then try again.',
+      );
+    }
     final enrolled = message['enrolled'] == true;
     if (enrolled &&
         (reference is! Map ||
@@ -340,7 +350,8 @@ class FaceAuthApi {
       'action': 'enroll',
       'image_base64': base64Encode(jpeg),
       'model_version': modelVersion,
-      'blink_completed': true,
+      'blink_completed': !usesShutterCapture,
+      if (usesShutterCapture) 'capture_mode': 'shutter',
     }),
   );
 
@@ -399,7 +410,8 @@ class FaceAuthApi {
       'reference_version': status.referenceVersion,
       'model_version': modelVersion,
       'similarity': similarity,
-      'blink_completed': true,
+      'blink_completed': !usesShutterCapture,
+      if (usesShutterCapture) 'capture_mode': 'shutter',
       'latitude': latitude,
       'longitude': longitude,
       'captured_on': capturedOn.toUtc().toIso8601String(),

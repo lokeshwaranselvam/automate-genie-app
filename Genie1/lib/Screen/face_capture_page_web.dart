@@ -25,13 +25,20 @@ class FaceCapturePage extends StatefulWidget {
 
 class _FaceCapturePageState extends State<FaceCapturePage>
     with WidgetsBindingObserver {
-  final _blink = FaceBlinkController(config: const FaceBlinkConfig.browser());
+  final _blink = FaceBlinkController(
+    config:
+        (const bool.fromEnvironment('PWA_HUMAN_TEST') ||
+                const bool.fromEnvironment('PWA_FACERES_PILOT'))
+            ? const FaceBlinkConfig.humanBrowser()
+            : const FaceBlinkConfig.browser(),
+  );
   final _clock = Stopwatch();
   web.HTMLVideoElement? _video;
   Timer? _timer;
   late final JSFunction _visibility;
   int _generation = 0;
   bool _busy = true, _sampling = false, _capturing = false;
+  bool _awaitingFirstSample = false;
   String _instruction = 'Preparing your camera and face toolsâ€¦';
   String? _error;
 
@@ -86,12 +93,23 @@ class _FaceCapturePageState extends State<FaceCapturePage>
       if (!mounted || generation != _generation) return;
       await BrowserFaceRuntime.start(_video!);
       if (!mounted || generation != _generation) return;
+      if (FaceEmbeddingService.useFaceRes) {
+        setState(() {
+          _busy = false;
+          _instruction = 'Look straight at the camera, then tap Take photo.';
+        });
+        return;
+      }
       _clock.reset();
       _clock.start();
+      _awaitingFirstSample = FaceEmbeddingService.useHuman;
       _blink.reset(Duration.zero);
       setState(() {
         _busy = false;
-        _instruction = _blink.progress.instruction;
+        _instruction =
+            FaceEmbeddingService.useHuman
+                ? 'Preparing the first camera frame. Keep this page open.'
+                : _blink.progress.instruction;
       });
       _timer = Timer.periodic(
         const Duration(milliseconds: 80),
@@ -107,7 +125,7 @@ class _FaceCapturePageState extends State<FaceCapturePage>
     final raw = error.toString();
     final message =
         raw.contains('NotAllowed') || raw.contains('Permission')
-            ? 'Camera access was denied. Allow camera access in Chrome site settings, then tap Retry.'
+            ? 'Camera access was denied. Allow camera access for this site in your browser settings, then tap Retry.'
             : raw.contains('NotFound')
             ? 'No camera was found. Connect a camera and retry.'
             : raw.contains('NotReadable')
@@ -124,18 +142,29 @@ class _FaceCapturePageState extends State<FaceCapturePage>
     if (_sampling || _capturing || !mounted || generation != _generation) {
       return;
     }
-    if (_blink.tick(_clock.elapsed).needsRetry) {
+    if (!_awaitingFirstSample && _blink.tick(_clock.elapsed).needsRetry) {
       _fail(StateError(_blink.progress.instruction));
       return;
     }
     _sampling = true;
     try {
+      var sampleTimestamp = _clock.elapsed;
       final face = await BrowserFaceRuntime.sample(_video!);
       if (!mounted || generation != _generation) return;
+      if (_awaitingFirstSample) {
+        // Initial WebGL shader compilation is preparation, not blink time.
+        _awaitingFirstSample = false;
+        _clock.reset();
+        _blink.reset(Duration.zero);
+        sampleTimestamp = Duration.zero;
+      }
       double? value(String key) => (face[key] as num?)?.toDouble();
       final progress = _blink.observe(
         FaceBlinkSample(
-          faceCount: (face['faceCount'] as num).toInt(),
+          faceCount:
+              face['landmarksReady'] == false
+                  ? 0
+                  : (face['faceCount'] as num).toInt(),
           leftEyeOpen: value('leftEyeOpen'),
           rightEyeOpen: value('rightEyeOpen'),
           yaw: value('yaw'),
@@ -145,9 +174,15 @@ class _FaceCapturePageState extends State<FaceCapturePage>
           brightness: value('brightness') ?? 0,
           trackingId: (face['trackingId'] as num?)?.toInt(),
         ),
-        _clock.elapsed,
+        sampleTimestamp,
       );
-      setState(() => _instruction = progress.instruction);
+      setState(
+        () =>
+            _instruction =
+                face['landmarksReady'] == false
+                    ? 'Hold still while the camera finds your eye landmarks.'
+                    : progress.instruction,
+      );
       if (progress.canCapture) await _capture(generation);
     } catch (error) {
       if (mounted && generation == _generation) _fail(error);
@@ -157,6 +192,7 @@ class _FaceCapturePageState extends State<FaceCapturePage>
   }
 
   Future<void> _capture(int generation) async {
+    if (_busy || _capturing || _error != null || web.document.hidden) return;
     _capturing = true;
     setState(() {
       _busy = true;
@@ -285,10 +321,22 @@ class _FaceCapturePageState extends State<FaceCapturePage>
                         icon: const Icon(Icons.refresh),
                         label: const Text('Retry'),
                       ),
-                    const Padding(
+                    if (FaceEmbeddingService.useFaceRes && _error == null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: FilledButton.icon(
+                          onPressed:
+                              _busy || _capturing ? null : () => _takePhoto(),
+                          icon: const Icon(Icons.camera_alt),
+                          label: const Text('Take photo'),
+                        ),
+                      ),
+                    Padding(
                       padding: EdgeInsets.fromLTRB(24, 8, 24, 20),
                       child: Text(
-                        'Face the camera in good light. Keep both eyes visible and blink when asked.',
+                        FaceEmbeddingService.useFaceRes
+                            ? 'Face the camera in good light. Keep both eyes open and your whole face visible.'
+                            : 'Face the camera in good light. Keep both eyes visible and blink when asked.',
                         textAlign: TextAlign.center,
                       ),
                     ),
@@ -299,4 +347,13 @@ class _FaceCapturePageState extends State<FaceCapturePage>
       ),
     ),
   );
+
+  Future<void> _takePhoto() async {
+    final generation = _generation;
+    try {
+      await _capture(generation);
+    } catch (error) {
+      if (mounted && generation == _generation) _fail(error);
+    }
+  }
 }

@@ -57,6 +57,7 @@ def prepare_release(output, values):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-href", default="/genie/", help="Host this path on the ERP HTTPS origin. Must start and end with /.")
+    parser.add_argument("--face-runtime", choices=("sface", "faceres"), default="sface", help="Use faceres only for the approved PWA pilot.")
     args = parser.parse_args()
     if not re.fullmatch(r"/(?:[A-Za-z0-9_-]+/)*", args.base_href):
         parser.error("Use an absolute directory path such as /genie/ or /.")
@@ -66,7 +67,10 @@ def main():
     flutter = shutil.which("flutter")
     if not flutter:
         raise SystemExit("Flutter is not on PATH.")
-    subprocess.run([flutter, "build", "web", "--release", "--no-wasm-dry-run", "--no-web-resources-cdn", "--base-href", args.base_href], cwd=ROOT, check=True)
+    command = [flutter, "build", "web", "--release", "--no-wasm-dry-run", "--no-web-resources-cdn", "--base-href", args.base_href]
+    if args.face_runtime == "faceres":
+        command.append("--dart-define=PWA_FACERES_PILOT=true")
+    subprocess.run(command, cwd=ROOT, check=True)
     output = ROOT / "build" / "web"
     # These are complete HTML/CSS/JS ERP interfaces, sharing browser session cookies.
     pages = output / "pages"

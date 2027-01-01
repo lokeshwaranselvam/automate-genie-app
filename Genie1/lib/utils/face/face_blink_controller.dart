@@ -15,6 +15,11 @@ class FaceBlinkConfig {
   // Phone measurements show closed eyes around 0.35-0.46 on this scale.
   const FaceBlinkConfig.browser() : this(closedProbability: 0.50);
 
+  // Human FaceMesh uses EAR mapped to openness, not expression probabilities.
+  // EAR <= .12 maps to 0; EAR >= .26 maps to 1. Device calibration is required.
+  const FaceBlinkConfig.humanBrowser()
+    : this(closedProbability: 0.30, separateReopenStabilization: true);
+
   const FaceBlinkConfig({
     this.openProbability = 0.75,
     this.closedProbability = 0.30,
@@ -28,6 +33,7 @@ class FaceBlinkConfig {
     this.minimumFaceFraction = 0.25,
     this.maximumCenterOffset = 0.28,
     this.minimumBrightness = 35,
+    this.separateReopenStabilization = false,
   });
 
   final double openProbability;
@@ -42,6 +48,9 @@ class FaceBlinkConfig {
   final double minimumFaceFraction;
   final double maximumCenterOffset;
   final double minimumBrightness;
+  // Slow Human inference must not count stable-open frames as eye closure.
+  // Default false preserves the native and MediaPipe challenge behavior.
+  final bool separateReopenStabilization;
 }
 
 /// Coordinates and brightness are normalized by the camera adapter. Timestamps
@@ -90,6 +99,7 @@ class FaceBlinkController {
   Duration? _started;
   Duration? _lastFrame;
   Duration? _closedAt;
+  Duration? _firstReopenedAt;
   int? _trackingId;
   int _openCount = 0;
   int _reopenedCount = 0;
@@ -149,13 +159,21 @@ class FaceBlinkController {
         left <= config.closedProbability && right <= config.closedProbability;
 
     if (_closedAt != null) {
-      final closedDuration = timestamp - _closedAt!;
+      if (config.separateReopenStabilization &&
+          _firstReopenedAt != null &&
+          !open) {
+        return _reject('Keep both eyes open and start the blink again.');
+      }
+      final closedDuration = (_firstReopenedAt ?? timestamp) - _closedAt!;
       if (closedDuration > config.maximumBlink) {
         return _reject('Open your eyes, then blink normally once.');
       }
       if (open) {
         if (closedDuration < config.minimumBlink) {
           return _reject('Blink normally once with both eyes.');
+        }
+        if (config.separateReopenStabilization) {
+          _firstReopenedAt ??= timestamp;
         }
         _reopenedCount++;
         if (_reopenedCount >= config.reopenedFrames) {
@@ -257,6 +275,7 @@ class FaceBlinkController {
   void _clearBlink() {
     _trackingId = null;
     _closedAt = null;
+    _firstReopenedAt = null;
     _openCount = 0;
     _reopenedCount = 0;
   }

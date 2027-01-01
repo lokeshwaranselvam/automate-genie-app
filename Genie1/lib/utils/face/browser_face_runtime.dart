@@ -32,9 +32,15 @@ class BrowserFaceRuntime {
     final script =
         web.HTMLScriptElement()
           ..src =
-              Uri.parse(
-                web.document.baseURI,
-              ).resolve('face/face_bridge.js').toString();
+              Uri.parse(web.document.baseURI)
+                  .resolve(
+                    const bool.fromEnvironment('PWA_FACERES_PILOT')
+                        ? 'face/human_bridge.js?model=faceres&eyes=refined'
+                        : const bool.fromEnvironment('PWA_HUMAN_TEST')
+                        ? 'face/human_bridge.js'
+                        : 'face/face_bridge.js',
+                  )
+                  .toString();
     final ready = Completer<void>();
     script.onload =
         ((web.Event _) {

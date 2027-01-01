@@ -30,46 +30,135 @@ void openEyes(FaceBlinkController controller, {int start = 0, int id = 1}) {
 }
 
 void main() {
-  test('browser accepts measured phone eye closure and still requires reopening', () {
+  test('Human accepts measured slow-phone closure and two reopened frames', () {
     final controller = FaceBlinkController(
-      config: const FaceBlinkConfig.browser(),
+      config: const FaceBlinkConfig.humanBrowser(),
     )..reset(Duration.zero);
-    openEyes(controller);
+    // Measured device trace: closed at 8129, first open at 8607, stable at 9079.
+    for (final t in [6267, 6765, 7239]) {
+      controller.observe(sample(), Duration(milliseconds: t));
+    }
     controller.observe(
-      sample(left: 0.4368, right: 0.4472),
-      const Duration(milliseconds: 300),
+      sample(left: .744, right: 1),
+      const Duration(milliseconds: 7672),
     );
-    expect(controller.progress.stage, FaceBlinkStage.reopenEyes);
+    controller.observe(
+      sample(left: 0, right: 0),
+      const Duration(milliseconds: 8129),
+    );
     expect(controller.progress.canCapture, isFalse);
     controller.observe(
-      sample(left: 0.3780, right: 0.3780),
-      const Duration(milliseconds: 440),
+      sample(left: .959, right: 1),
+      const Duration(milliseconds: 8607),
     );
-    controller.observe(sample(), const Duration(milliseconds: 600));
-    expect(controller.progress.canCapture, isFalse);
-    controller.observe(sample(), const Duration(milliseconds: 760));
+    expect(controller.progress.stage, FaceBlinkStage.holdStill);
+    controller.observe(sample(), const Duration(milliseconds: 9079));
     expect(controller.progress.canCapture, isTrue);
+    expect(const FaceBlinkConfig().separateReopenStabilization, isFalse);
+    expect(
+      const FaceBlinkConfig.browser().separateReopenStabilization,
+      isFalse,
+    );
   });
 
-  test('browser rejects a wink and partial closure while native cutoff is unchanged', () {
-    final browser = FaceBlinkController(config: const FaceBlinkConfig.browser())
-      ..reset(Duration.zero);
-    final native = FaceBlinkController()..reset(Duration.zero);
-    openEyes(browser);
-    openEyes(native);
-    var timestamp = 300;
-    for (final eyes in [(0.4, 0.95), (0.95, 0.4), (0.55, 0.55)]) {
-      browser.observe(
-        sample(left: eyes.$1, right: eyes.$2),
-        Duration(milliseconds: timestamp),
+  for (final invalid in [
+    'closed too long',
+    'reclosure',
+    'lost face',
+    'gap',
+    'wink',
+    'static open',
+    'static closed',
+  ]) {
+    test('Human rejects $invalid at slow phone frame rates', () {
+      final controller = FaceBlinkController(
+        config: const FaceBlinkConfig.humanBrowser(),
+      )..reset(Duration.zero);
+      for (final t in [0, 480, 960]) {
+        controller.observe(
+          sample(
+            left: invalid == 'static closed' ? 0 : .95,
+            right: invalid == 'static closed' ? 0 : .95,
+          ),
+          Duration(milliseconds: t),
+        );
+      }
+      controller.observe(
+        sample(
+          left: invalid == 'static open' ? .95 : 0,
+          right: ['static open', 'wink'].contains(invalid) ? .95 : 0,
+        ),
+        const Duration(milliseconds: 1440),
       );
-      expect(browser.progress.stage, FaceBlinkStage.blink);
-      timestamp += 100;
-    }
-    native.observe(sample(left: 0.4, right: 0.4), const Duration(milliseconds: 300));
-    expect(native.progress.stage, FaceBlinkStage.blink);
-    expect(native.config.closedProbability, 0.30);
-  });
+      controller.observe(
+        sample(
+          left: invalid == 'closed too long' ? 0 : .95,
+          right: invalid == 'closed too long' ? 0 : .95,
+        ),
+        const Duration(milliseconds: 1920),
+      );
+      controller.observe(
+        sample(
+          faces: invalid == 'lost face' ? 0 : 1,
+          left: invalid == 'reclosure' ? 0 : .95,
+          right: invalid == 'reclosure' ? 0 : .95,
+        ),
+        Duration(milliseconds: invalid == 'gap' ? 2700 : 2400),
+      );
+      expect(controller.progress.canCapture, isFalse);
+    });
+  }
+
+  test(
+    'browser accepts measured phone eye closure and still requires reopening',
+    () {
+      final controller = FaceBlinkController(
+        config: const FaceBlinkConfig.browser(),
+      )..reset(Duration.zero);
+      openEyes(controller);
+      controller.observe(
+        sample(left: 0.4368, right: 0.4472),
+        const Duration(milliseconds: 300),
+      );
+      expect(controller.progress.stage, FaceBlinkStage.reopenEyes);
+      expect(controller.progress.canCapture, isFalse);
+      controller.observe(
+        sample(left: 0.3780, right: 0.3780),
+        const Duration(milliseconds: 440),
+      );
+      controller.observe(sample(), const Duration(milliseconds: 600));
+      expect(controller.progress.canCapture, isFalse);
+      controller.observe(sample(), const Duration(milliseconds: 760));
+      expect(controller.progress.canCapture, isTrue);
+    },
+  );
+
+  test(
+    'browser rejects a wink and partial closure while native cutoff is unchanged',
+    () {
+      final browser = FaceBlinkController(
+        config: const FaceBlinkConfig.browser(),
+      )..reset(Duration.zero);
+      final native = FaceBlinkController()..reset(Duration.zero);
+      openEyes(browser);
+      openEyes(native);
+      var timestamp = 300;
+      for (final eyes in [(0.4, 0.95), (0.95, 0.4), (0.55, 0.55)]) {
+        browser.observe(
+          sample(left: eyes.$1, right: eyes.$2),
+          Duration(milliseconds: timestamp),
+        );
+        expect(browser.progress.stage, FaceBlinkStage.blink);
+        timestamp += 100;
+      }
+      native.observe(
+        sample(left: 0.4, right: 0.4),
+        const Duration(milliseconds: 300),
+      );
+      expect(native.progress.stage, FaceBlinkStage.blink);
+      expect(native.config.closedProbability, 0.30);
+    },
+  );
 
   test(
     'captures exactly after stable open, closed, and stable reopened eyes',

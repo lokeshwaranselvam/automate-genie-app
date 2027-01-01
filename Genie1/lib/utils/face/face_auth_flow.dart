@@ -92,7 +92,12 @@ class FaceAuthFlow {
     status.referenceName,
     status.referenceVersion,
     FaceAuthApi.modelVersion,
-    if (kIsWeb) 'mediapipe-0.10.21-five-point-v1',
+    if (kIsWeb)
+      const bool.fromEnvironment('PWA_FACERES_PILOT')
+          ? 'human-3.3.6-attention-five-point-v2'
+          : const bool.fromEnvironment('PWA_HUMAN_TEST')
+          ? 'human-3.3.6-mesh468-five-point-v1'
+          : 'mediapipe-0.10.21-five-point-v1',
   ]);
 
   Future<List<double>> _template(FaceEnrollmentStatus status) async {
@@ -109,7 +114,10 @@ class FaceAuthFlow {
 
   Future<List<double>> _loadTemplate(FaceEnrollmentStatus status) async {
     final identity = _identity(status);
-    final cached = await _cache.read(identity);
+    final cached = await _cache.read(
+      identity,
+      dimensions: FaceEmbeddingService.embeddingDimensions,
+    );
     await api.assertSessionUser(status.currentUser);
     if (cached != null) return cached;
     final generation = _cache.generation;

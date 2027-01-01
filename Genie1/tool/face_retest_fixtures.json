@@ -1,0 +1,1680 @@
+{
+  "source": "https://github.com/serengil/deepface/tree/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset",
+  "commit": "4df8db1559ec63c8370d849ac2f2f9982725545e",
+  "labelsUrl": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/master.csv",
+  "labelsSha256": "fa61f66409a9832a831f77496c57e7dd3e029e4caea63a91793c0fbc0f388c68",
+  "pairs": [
+    {
+      "first": "img20.jpg",
+      "second": "img21.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img17.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img12.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img23.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img25.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img2.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img4.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img5.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img6.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img7.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img10.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img11.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img4.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img5.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img6.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img7.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img10.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img11.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img5.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img6.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img7.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img10.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img11.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img6.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img7.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img10.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img11.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img7.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img10.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img11.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img7.jpg",
+      "second": "img10.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img7.jpg",
+      "second": "img11.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img10.jpg",
+      "second": "img11.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img13.jpg",
+      "second": "img14.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img13.jpg",
+      "second": "img15.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img14.jpg",
+      "second": "img15.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img18.jpg",
+      "second": "img19.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img8.jpg",
+      "second": "img9.jpg",
+      "samePerson": true
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img16.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img17.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img16.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img17.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img3.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img12.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img3.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img12.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img22.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img23.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img22.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img23.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img24.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img25.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img24.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img25.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img20.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img21.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img3.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img12.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img3.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img12.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img22.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img23.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img22.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img23.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img24.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img25.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img24.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img25.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img16.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img17.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img22.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img23.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img22.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img23.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img24.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img25.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img24.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img25.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img3.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img12.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img24.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img25.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img24.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img25.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img22.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img23.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img1.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img2.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img4.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img5.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img6.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img7.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img10.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img11.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img24.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img25.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img7.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img7.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img7.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img10.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img10.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img10.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img11.jpg",
+      "second": "img13.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img11.jpg",
+      "second": "img14.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img11.jpg",
+      "second": "img15.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img7.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img7.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img10.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img10.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img11.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img11.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img1.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img2.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img4.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img5.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img6.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img7.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img7.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img10.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img10.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img11.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img11.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img13.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img13.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img14.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img14.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img15.jpg",
+      "second": "img18.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img15.jpg",
+      "second": "img19.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img13.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img13.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img14.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img14.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img15.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img15.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img18.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img18.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img19.jpg",
+      "second": "img8.jpg",
+      "samePerson": false
+    },
+    {
+      "first": "img19.jpg",
+      "second": "img9.jpg",
+      "samePerson": false
+    }
+  ],
+  "assets": [
+    {
+      "name": "img1.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img1.jpg",
+      "sha256": "897c073e8af7c297cf179fadf4f59538d1efa17722679447475463d61c72bac3"
+    },
+    {
+      "name": "img10.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img10.jpg",
+      "sha256": "be61f855c9498d351c3b3c6c3c05f8671199ce84e8198c834de8eaf8f5ce140d"
+    },
+    {
+      "name": "img11.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img11.jpg",
+      "sha256": "c7973a7bc764f40b27ba929448f21a24caa4706a508c97a9317dee06580056f4"
+    },
+    {
+      "name": "img12.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img12.jpg",
+      "sha256": "f40ad637226eca54738b04c0940be06cd8504cd89d03161dd1f82c98a8dcf063"
+    },
+    {
+      "name": "img13.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img13.jpg",
+      "sha256": "008abcc9464f39cdd8d0f097b54e5d6fc064073b07cc2917f80d787351563190"
+    },
+    {
+      "name": "img14.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img14.jpg",
+      "sha256": "3d648be13e536f7f7b8c15bc14124bf580e4ad955aace23cb07350bba31ccb4a"
+    },
+    {
+      "name": "img15.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img15.jpg",
+      "sha256": "c9f50e3505e50cb8446b032c022eef578653fd8ba498b21924f598b306732636"
+    },
+    {
+      "name": "img16.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img16.jpg",
+      "sha256": "f38be512225744585f09cd6a69e227f3809206093e247436b471c31918bedb43"
+    },
+    {
+      "name": "img17.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img17.jpg",
+      "sha256": "73662db96b2d5a453832cca9909d2956aaa0b8831123c531865ea9e47ff643d9"
+    },
+    {
+      "name": "img18.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img18.jpg",
+      "sha256": "a50a7aec94ae4ad9f65c7570580d949d436a96d977abba6190b99f59cd8655a6"
+    },
+    {
+      "name": "img19.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img19.jpg",
+      "sha256": "121c9b2caf53952e90817565d02b474a0e962bfb04f435432349dbc24e9846b6"
+    },
+    {
+      "name": "img2.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img2.jpg",
+      "sha256": "b43c2b1c32553f6fd87ecfdb9eceebd07ffb0139dfe9f4a68bd8ff07b066d136"
+    },
+    {
+      "name": "img20.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img20.jpg",
+      "sha256": "1f9eb108651fc5f2fb2fc40193c3299f798e862fa259b343c53863d063020950"
+    },
+    {
+      "name": "img21.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img21.jpg",
+      "sha256": "06d9079dae415b116d624e0aa2812f59bf175268e04aedd1ed43bb2ffe2f8606"
+    },
+    {
+      "name": "img22.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img22.jpg",
+      "sha256": "8ee7e7b9090daa071d26d98c0077c74827aa237a5942b4586a7b69a5a8884104"
+    },
+    {
+      "name": "img23.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img23.jpg",
+      "sha256": "cdf08cb1a3cb27c96e662bcc9b5b42e15cc9dc676dd5e76b3438a69ab5631a60"
+    },
+    {
+      "name": "img24.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img24.jpg",
+      "sha256": "80cdb94f1fe473d85b8c22bf7f79c72637d715070549d23028a2a80c0256507c"
+    },
+    {
+      "name": "img25.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img25.jpg",
+      "sha256": "1a9bde669f44d9855b653e3f2d3399cf7696cf267f0ef5263265e73bd77dd923"
+    },
+    {
+      "name": "img3.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img3.jpg",
+      "sha256": "99379580084327f343cbeb8f02b003618ee37871c5781ec26044178a374b3138"
+    },
+    {
+      "name": "img4.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img4.jpg",
+      "sha256": "e768a47e85ff53b637f868817e6a489185fe914dad1f780be6e3fe853d0b4e2c"
+    },
+    {
+      "name": "img5.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img5.jpg",
+      "sha256": "a2d3fba5f4773f496cdd2fd1c8353cc3ce309ecc83ce59de0c7e715a9e3a1243"
+    },
+    {
+      "name": "img6.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img6.jpg",
+      "sha256": "55aa6c46b9ebd87ac2332892cc055dc414c28e5f16ccca762016213cd7a60934"
+    },
+    {
+      "name": "img7.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img7.jpg",
+      "sha256": "36530bf4e0135d9f0d7c2554afa2be50ba66da328616bced2904129ffb07589f"
+    },
+    {
+      "name": "img8.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img8.jpg",
+      "sha256": "4af18d79ce7124fd13a36cadc406e0d2a135602b5946b51afdbd739dbad8313a"
+    },
+    {
+      "name": "img9.jpg",
+      "url": "https://raw.githubusercontent.com/serengil/deepface/4df8db1559ec63c8370d849ac2f2f9982725545e/tests/unit/dataset/img9.jpg",
+      "sha256": "9bd61146377aec0e9e882ce111a1ca80d91b1d4b89c794273e3994ce65e1834d"
+    }
+  ],
+  "identityGroups": [
+    [
+      "img1.jpg",
+      "img10.jpg",
+      "img11.jpg",
+      "img2.jpg",
+      "img4.jpg",
+      "img5.jpg",
+      "img6.jpg",
+      "img7.jpg"
+    ],
+    [
+      "img12.jpg",
+      "img3.jpg"
+    ],
+    [
+      "img13.jpg",
+      "img14.jpg",
+      "img15.jpg"
+    ],
+    [
+      "img16.jpg",
+      "img17.jpg"
+    ],
+    [
+      "img18.jpg",
+      "img19.jpg"
+    ],
+    [
+      "img20.jpg",
+      "img21.jpg"
+    ],
+    [
+      "img22.jpg",
+      "img23.jpg"
+    ],
+    [
+      "img24.jpg",
+      "img25.jpg"
+    ],
+    [
+      "img8.jpg",
+      "img9.jpg"
+    ]
+  ]
+}

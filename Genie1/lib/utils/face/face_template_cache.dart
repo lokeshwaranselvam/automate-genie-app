@@ -18,36 +18,38 @@ class FaceTemplateCache {
   /// Capture before async template derivation; logout invalidates that work.
   int get generation => _generation;
 
-  Future<List<double>?> read(String identity) => _serialized(() async {
-    final generation = _generation;
-    try {
-      final raw = kIsWeb ? _browserTemplate : await _storage.read(key: _key);
-      if (generation != _generation) return null;
-      if (raw == null) return null;
-      final data = jsonDecode(raw);
-      if (data is! Map ||
-          data['identity'] != identity ||
-          data['embedding'] is! List) {
-        await _deleteLocked();
-        return null;
-      }
-      final values =
-          (data['embedding'] as List)
-              .map((value) => (value as num).toDouble())
-              .toList();
-      if (values.length != 128 ||
-          values.any((value) => !value.isFinite) ||
-          values.every((value) => value == 0)) {
-        await _deleteLocked();
-        return null;
-      }
-      return values;
-    } catch (_) {
-      // A failed/invalid cache never becomes an approved identity template.
-      await _deleteLocked();
-      return null;
-    }
-  });
+  Future<List<double>?> read(String identity, {int dimensions = 128}) =>
+      _serialized(() async {
+        final generation = _generation;
+        try {
+          final raw =
+              kIsWeb ? _browserTemplate : await _storage.read(key: _key);
+          if (generation != _generation) return null;
+          if (raw == null) return null;
+          final data = jsonDecode(raw);
+          if (data is! Map ||
+              data['identity'] != identity ||
+              data['embedding'] is! List) {
+            await _deleteLocked();
+            return null;
+          }
+          final values =
+              (data['embedding'] as List)
+                  .map((value) => (value as num).toDouble())
+                  .toList();
+          if (values.length != dimensions ||
+              values.any((value) => !value.isFinite) ||
+              values.every((value) => value == 0)) {
+            await _deleteLocked();
+            return null;
+          }
+          return values;
+        } catch (_) {
+          // A failed/invalid cache never becomes an approved identity template.
+          await _deleteLocked();
+          return null;
+        }
+      });
 
   Future<void> write(
     String identity,
